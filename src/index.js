@@ -1,5 +1,8 @@
+
 import express from "express";
 import { prisma } from "./db.js";
+import servicioRoutes from "./routes/servicio.routes.js";
+import guiaRoutes from "./routes/guia.routes.js";
 
 const app = express();
 const PORT = 3000;
@@ -14,6 +17,12 @@ app.get("/api", (req, res) => {
         mensaje: "API de Reservas de Pesca funcionando correctamente"
     });
 });
+
+// Rutas de Servicios
+app.use("/api/servicios", servicioRoutes);
+
+// Rutas de Guías
+app.use("/api/guias", guiaRoutes);
 
 // Iniciar servidor
 app.listen(PORT, () => {
