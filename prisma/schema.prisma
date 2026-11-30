@@ -1,0 +1,282 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// 1. PERMISO
+model Permiso {
+  id_permiso     Int          @id @default(autoincrement())
+  nombre_permiso String       @db.VarChar(100)
+  descripcion    String?      @db.VarChar(255)
+
+  roles RolPermiso[]
+
+  @@map("permiso")
+}
+
+// 2. ROL
+model Rol {
+  id_rol      Int          @id @default(autoincrement())
+  nombre_rol  String       @db.VarChar(100)
+  descripcion String?      @db.VarChar(255)
+
+  permisos RolPermiso[]
+  usuarios UsuarioRol[]
+
+  @@map("rol")
+}
+
+// 3. ROL_PERMISO
+model RolPermiso {
+  id_rol     Int
+  id_permiso Int
+
+  rol     Rol     @relation(fields: [id_rol], references: [id_rol], onDelete: Cascade)
+  permiso Permiso @relation(fields: [id_permiso], references: [id_permiso], onDelete: Cascade)
+
+  @@id([id_rol, id_permiso])
+  @@map("rol_permiso")
+}
+
+// 4. USUARIO
+model Usuario {
+  id_usuario         Int    @id @default(autoincrement())
+  correo_electronico String @unique @db.VarChar(150)
+  contrasena         String @db.VarChar(255)
+  estado             String @db.VarChar(30)
+
+  domicilio     Domicilio?
+  administrador Administrador?
+  guia          Guia?
+  cliente       Cliente?
+  roles         UsuarioRol[]
+  reservas      Reserva[]
+
+  @@map("usuario")
+}
+
+// 5. USUARIO_ROL
+model UsuarioRol {
+  id_usuario Int
+  id_rol     Int
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+  rol     Rol     @relation(fields: [id_rol], references: [id_rol], onDelete: Cascade)
+
+  @@id([id_usuario, id_rol])
+  @@map("usuario_rol")
+}
+
+// 6. DOMICILIO
+model Domicilio {
+  id_domicilio  Int     @id @default(autoincrement())
+  id_usuario    Int     @unique
+  provincia     String? @db.VarChar(100)
+  localidad     String? @db.VarChar(100)
+  calle         String? @db.VarChar(100)
+  numero        String? @db.VarChar(20)
+  piso          String? @db.VarChar(20)
+  barrio        String? @db.VarChar(100)
+  codigo_postal String? @db.VarChar(15)
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@map("domicilio")
+}
+
+// 7. ADMINISTRADOR
+model Administrador {
+  id_administrador Int     @id @default(autoincrement())
+  id_usuario       Int     @unique
+  cargo            String? @db.VarChar(100)
+  nombre           String  @db.VarChar(100)
+  apellido         String  @db.VarChar(100)
+  dni              String  @unique @db.VarChar(20)
+  telefono         String? @db.VarChar(30)
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  @@map("administrador")
+}
+
+// 8. GUIA
+model Guia {
+  id_guia      Int     @id @default(autoincrement())
+  id_usuario   Int     @unique
+  nombre       String  @db.VarChar(100)
+  apellido     String  @db.VarChar(100)
+  dni          String  @unique @db.VarChar(20)
+  telefono     String? @db.VarChar(30)
+  experiencia  Int?
+  especialidad String? @db.VarChar(100)
+  matricula    String? @db.VarChar(50)
+  tarifa_base  Decimal? @db.Decimal(12, 2)
+  descripcion  String? @db.Text
+  estado       String  @db.VarChar(30)
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  disponibilidades Disponibilidad[]
+  servicios        GuiaServicio[]
+
+  @@map("guia")
+}
+
+// 9. CLIENTE
+model Cliente {
+  id_cliente       Int       @id @default(autoincrement())
+  id_usuario       Int       @unique
+  nombre           String    @db.VarChar(100)
+  apellido         String    @db.VarChar(100)
+  fecha_nacimiento DateTime? @db.Date
+  dni              String    @unique @db.VarChar(20)
+  telefono         String?   @db.VarChar(30)
+
+  usuario Usuario @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade)
+
+  reservas Reserva[]
+
+  @@map("cliente")
+}
+
+// 10. DISPONIBILIDAD
+model Disponibilidad {
+  id_disponibilidad Int      @id @default(autoincrement())
+  id_guia           Int
+  dia_semana        String   @db.VarChar(20)
+  hora_inicio       DateTime @db.Time(0)
+  hora_fin          DateTime @db.Time(0)
+  estado            String   @db.VarChar(30)
+
+  guia Guia @relation(fields: [id_guia], references: [id_guia], onDelete: Restrict)
+
+  excursiones ExcursionProgramada[]
+
+  @@map("disponibilidad")
+}
+
+// 11. EXCURSION_PROGRAMADA
+model ExcursionProgramada {
+  id_excursion_programada Int      @id @default(autoincrement())
+  id_servicio              Int
+  id_disponibilidad        Int
+  fecha                    DateTime @db.Date
+  hora_inicio              DateTime @db.Time(0)
+  hora_fin                 DateTime @db.Time(0)
+  estado                   String   @db.VarChar(30)
+
+  servicio       Servicio       @relation(fields: [id_servicio], references: [id_servicio], onDelete: Restrict)
+  disponibilidad Disponibilidad @relation(fields: [id_disponibilidad], references: [id_disponibilidad], onDelete: Restrict)
+
+  reservas Reserva[]
+
+  @@map("excursion_programada")
+}
+
+// 12. SERVICIOS
+model Servicio {
+  id_servicio     Int     @id @default(autoincrement())
+  nombre_servicio String  @db.VarChar(100)
+  descripcion     String? @db.Text
+  duracion        Int?
+  precio          Decimal @db.Decimal(12, 2)
+  estado          String  @db.VarChar(30)
+
+  excursiones ExcursionProgramada[]
+  guias       GuiaServicio[]
+
+  @@map("servicios")
+}
+
+// 13. RESERVAS
+model Reserva {
+  id_reserva              Int @id @default(autoincrement())
+  id_cliente              Int
+  id_usuario              Int
+  id_excursion_programada Int
+  cantidad_personas       Int
+
+  cliente              Cliente              @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
+  usuario              Usuario              @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  excursion_programada ExcursionProgramada  @relation(fields: [id_excursion_programada], references: [id_excursion_programada], onDelete: Restrict)
+
+  historial HistorialReservas[]
+  pagos     Pago[]
+
+  @@map("reservas")
+}
+
+// 14. HISTORIAL_RESERVAS
+model HistorialReservas {
+  id_historial       Int      @id @default(autoincrement())
+  id_reserva         Int
+  fecha_modificacion DateTime @default(now()) @db.DateTime(0)
+  estado_anterior    String?  @db.VarChar(30)
+  estado_nuevo       String?  @db.VarChar(30)
+  observaciones      String?  @db.Text
+
+  reserva Reserva @relation(fields: [id_reserva], references: [id_reserva], onDelete: Cascade)
+
+  @@map("historial_reservas")
+}
+
+// 15. MEDIO_PAGO
+model MedioPago {
+  id_medio_pago Int     @id @default(autoincrement())
+  nombre_medio  String  @db.VarChar(100)
+  descripcion   String? @db.VarChar(255)
+  estado        String  @db.VarChar(30)
+
+  detalles DetallePago[]
+
+  @@map("medio_pago")
+}
+
+// 16. PAGO
+model Pago {
+  id_pago     Int      @id @default(autoincrement())
+  id_reserva  Int
+  fecha_pago  DateTime @db.DateTime(0)
+  monto       Decimal  @db.Decimal(12, 2)
+  estado_pago String   @db.VarChar(30)
+  metodo_pago String?  @db.VarChar(100)
+
+  reserva Reserva @relation(fields: [id_reserva], references: [id_reserva], onDelete: Restrict)
+
+  detalles DetallePago[]
+
+  @@map("pago")
+}
+
+// 17. DETALLE_PAGO
+model DetallePago {
+  id_detalle_pago    Int      @id @default(autoincrement())
+  id_pago            Int
+  id_medio_pago      Int
+  numero_transaccion String?  @db.VarChar(100)
+  fecha_operacion    DateTime @db.DateTime(0)
+  monto_pagado       Decimal  @db.Decimal(12, 2)
+  comprobante        String?  @db.VarChar(255)
+
+  pago       Pago      @relation(fields: [id_pago], references: [id_pago], onDelete: Cascade)
+  medio_pago MedioPago @relation(fields: [id_medio_pago], references: [id_medio_pago], onDelete: Restrict)
+
+  @@map("detalle_pago")
+}
+
+// 18. GUIA_SERVICIO
+model GuiaServicio {
+  id_guia     Int
+  id_servicio Int
+
+  guia     Guia     @relation(fields: [id_guia], references: [id_guia], onDelete: Cascade)
+  servicio Servicio @relation(fields: [id_servicio], references: [id_servicio], onDelete: Cascade)
+
+  @@id([id_guia, id_servicio])
+  @@map("guia_servicio")
+}
