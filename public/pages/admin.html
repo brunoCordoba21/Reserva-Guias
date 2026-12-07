@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -35,6 +36,11 @@
             <button class="menu-item" data-seccion="servicios">
                 <i class="fa-solid fa-water"></i>
                 Servicios
+            </button>
+
+            <button class="menu-item" data-seccion="disponibilidades">
+                <i class="fa-solid fa-calendar-days"></i>
+                Disponibilidades
             </button>
 
             <button class="menu-item" data-seccion="clientes">
@@ -82,7 +88,7 @@
                 <h2>Administrá Pesca Termas</h2>
                 <p>
                     Desde acá podés gestionar guías, servicios,
-                    clientes y administradores.
+                    disponibilidades, clientes y administradores.
                 </p>
             </div>
 
@@ -208,6 +214,42 @@
                     </thead>
 
                     <tbody id="tablaServicios"></tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- DISPONIBILIDADES -->
+        <section id="disponibilidades" class="seccion">
+
+            <div class="encabezado-seccion">
+                <div>
+                    <span>GESTIÓN</span>
+                    <h2>Disponibilidades de guías</h2>
+                    <p>Administrá los días y horarios de trabajo de cada guía.</p>
+                </div>
+
+                <button class="btn-agregar" id="btnNuevaDisponibilidad">
+                    <i class="fa-solid fa-plus"></i>
+                    Nueva disponibilidad
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Guía</th>
+                            <th>Día</th>
+                            <th>Hora de inicio</th>
+                            <th>Hora de fin</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaDisponibilidades"></tbody>
                 </table>
             </div>
 

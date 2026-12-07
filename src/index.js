@@ -7,6 +7,7 @@ import guiaRoutes from "./routes/guia.routes.js";
 import clienteRoutes from "./routes/cliente.routes.js";
 import administradorRoutes from "./routes/administrador.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import disponibilidadRoutes from "./routes/disponibilidad.routes.js";
 
 const app = express();
 const PORT = 3000;
@@ -36,6 +37,11 @@ app.use("/api/administradores", administradorRoutes);
 
 // Rutas de Autenticación
 app.use("/api/auth", authRoutes);
+
+// Rutas de Disponibilidades
+
+app.use("/api/disponibilidades", disponibilidadRoutes);
+
 
 // Iniciar servidor
 app.listen(PORT, () => {

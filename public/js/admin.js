@@ -1,7 +1,7 @@
 const API_SERVICIOS = "/api/servicios";
 const API_GUIAS = "/api/guias";
 const API_CLIENTES = "/api/clientes";
-
+const API_DISPONIBILIDADES = "/api/disponibilidades";
 // =====================================
 // NAVEGACIÓN DEL PANEL
 // =====================================
@@ -30,6 +30,7 @@ botonesMenu.forEach((boton) => {
 let servicios = [];
 let guias = [];
 let clientes = [];
+let disponibilidades = [];
 
 const tablaServicios = document.getElementById("tablaServicios");
 const tablaGuias = document.getElementById("tablaGuias");
@@ -1378,6 +1379,533 @@ window.cambiarEstadoCliente = async (id) => {
     }
 };
 
+ // =====================================
+ // DISPONIBILIDADES
+ // =====================================
+
+const tablaDisponibilidades = document.getElementById("tablaDisponibilidades");
+const btnNuevaDisponibilidad = document.getElementById("btnNuevaDisponibilidad");
+
+// Obtener disponibilidades
+async function cargarDisponibilidades() {
+
+    if (!tablaDisponibilidades) return;
+
+    try {
+
+        const respuesta = await fetch(API_DISPONIBILIDADES);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron obtener las disponibilidades");
+        }
+
+        disponibilidades = await respuesta.json();
+
+        mostrarDisponibilidades();
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+// Mostrar disponibilidades
+function mostrarDisponibilidades() {
+
+    tablaDisponibilidades.innerHTML = "";
+
+    if (disponibilidades.length === 0) {
+
+        tablaDisponibilidades.innerHTML = `
+            <tr>
+                <td colspan="7" class="sin-registros">
+                    No hay disponibilidades registradas.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    disponibilidades.forEach((disponibilidad) => {
+
+        const guia = disponibilidad.guia;
+
+        const nombreGuia = guia
+            ? `${guia.nombre} ${guia.apellido}`
+            : `Guía #${disponibilidad.id_guia}`;
+
+        const estado = disponibilidad.estado || "INACTIVO";
+
+        const fila = document.createElement("tr");
+
+        fila.innerHTML = `
+            <td>${disponibilidad.id_disponibilidad}</td>
+
+            <td>${escaparHTML(nombreGuia)}</td>
+
+            <td>${escaparHTML(disponibilidad.dia_semana)}</td>
+
+            <td>${formatearHora(disponibilidad.hora_inicio)}</td>
+
+            <td>${formatearHora(disponibilidad.hora_fin)}</td>
+
+            <td>
+                <span class="estado-disponibilidad ${estado === "ACTIVO" ? "activo" : "inactivo"}">
+                    ${escaparHTML(estado)}
+                </span>
+            </td>
+
+            <td>
+                <button
+                    class="btn-editar-disponibilidad"
+                    onclick="editarDisponibilidad(${disponibilidad.id_disponibilidad})"
+                >
+                    <i class="fa-solid fa-pen"></i>
+                    Editar
+                </button>
+
+                ${
+                    estado === "ACTIVO"
+                        ? `
+                            <button
+                                class="btn-eliminar"
+                                onclick="cambiarEstadoDisponibilidad(${disponibilidad.id_disponibilidad})"
+                            >
+                                Desactivar
+                            </button>
+                        `
+                        : `
+                            <button
+                                class="btn-activar-disponibilidad"
+                                onclick="cambiarEstadoDisponibilidad(${disponibilidad.id_disponibilidad})"
+                            >
+                                Activar
+                            </button>
+                        `
+                }
+            </td>
+        `;
+
+        tablaDisponibilidades.appendChild(fila);
+    });
+}
+
+// Convertir hora recibida del backend a HH:mm
+function formatearHora(valor) {
+
+    if (!valor) return "-";
+
+    if (/^\d{2}:\d{2}/.test(valor)) {
+        return valor.substring(0, 5);
+    }
+
+    const fecha = new Date(valor);
+
+    if (Number.isNaN(fecha.getTime())) {
+        return "-";
+    }
+
+    return fecha.toISOString().substring(11, 16);
+}
+
+// Abrir modal para crear o editar
+function abrirModalDisponibilidad(disponibilidad = null) {
+
+    document.getElementById("modalDisponibilidad")?.remove();
+
+    const esEdicion = disponibilidad !== null;
+
+    // Para crear solo mostramos guías activos.
+    // Al editar también permitimos conservar el guía actual.
+    const guiasDisponibles = guias.filter((guia) => {
+        return guia.estado === "ACTIVO" ||
+            (esEdicion &&
+             Number(guia.id_guia) === Number(disponibilidad.id_guia));
+    });
+
+    if (guiasDisponibles.length === 0) {
+        alert("No hay guías activos disponibles para asignar.");
+        return;
+    }
+
+    const opcionesGuias = guiasDisponibles.map((guia) => {
+
+        const seleccionado = esEdicion &&
+            Number(guia.id_guia) === Number(disponibilidad.id_guia);
+
+        return `
+            <option
+                value="${guia.id_guia}"
+                ${seleccionado ? "selected" : ""}
+            >
+                ${escaparHTML(guia.nombre)} ${escaparHTML(guia.apellido)}
+            </option>
+        `;
+    }).join("");
+
+    const dias = [
+        "LUNES",
+        "MARTES",
+        "MIERCOLES",
+        "JUEVES",
+        "VIERNES",
+        "SABADO",
+        "DOMINGO"
+    ];
+
+    const opcionesDias = dias.map((dia) => `
+        <option
+            value="${dia}"
+            ${esEdicion && disponibilidad.dia_semana === dia ? "selected" : ""}
+        >
+            ${dia}
+        </option>
+    `).join("");
+
+    const horaInicio = esEdicion
+        ? formatearHora(disponibilidad.hora_inicio)
+        : "08:30";
+
+    const horaFin = esEdicion
+        ? formatearHora(disponibilidad.hora_fin)
+        : "18:30";
+
+    const estado = esEdicion
+        ? disponibilidad.estado
+        : "ACTIVO";
+
+    const modal = document.createElement("div");
+
+    modal.id = "modalDisponibilidad";
+    modal.className = "modal-overlay";
+
+    modal.innerHTML = `
+        <div class="modal-contenido">
+
+            <div class="modal-encabezado">
+
+                <div>
+                    <span>GESTIÓN DEL SISTEMA</span>
+                    <h2>
+                        ${esEdicion ? "Editar disponibilidad" : "Nueva disponibilidad"}
+                    </h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="modal-cerrar"
+                    id="cerrarModalDisponibilidad"
+                >
+                    &times;
+                </button>
+
+            </div>
+
+            <div class="info-disponibilidad">
+                <i class="fa-solid fa-circle-info"></i>
+                Cada guía puede tener una sola disponibilidad por día de la semana.
+                Si ya existe, debés editarla en lugar de crear otra.
+            </div>
+
+            <form id="formDisponibilidad">
+
+                <div class="modal-campos">
+
+                    <div class="campo-modal campo-completo">
+                        <label for="id_guia">Guía</label>
+
+                        <select id="id_guia" required>
+                            ${opcionesGuias}
+                        </select>
+                    </div>
+
+                    <div class="campo-modal campo-completo">
+                        <label for="dia_semana">Día de la semana</label>
+
+                        <select id="dia_semana" required>
+                            ${opcionesDias}
+                        </select>
+                    </div>
+
+                    <div class="campo-modal">
+                        <label for="hora_inicio">Hora de inicio</label>
+
+                        <input
+                            type="time"
+                            id="hora_inicio"
+                            value="${horaInicio}"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo-modal">
+                        <label for="hora_fin">Hora de fin</label>
+
+                        <input
+                            type="time"
+                            id="hora_fin"
+                            value="${horaFin}"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo-modal campo-completo">
+                        <label for="estado_disponibilidad">Estado</label>
+
+                        <select id="estado_disponibilidad" required>
+                            <option value="ACTIVO" ${estado === "ACTIVO" ? "selected" : ""}>
+                                ACTIVO
+                            </option>
+
+                            <option value="INACTIVO" ${estado === "INACTIVO" ? "selected" : ""}>
+                                INACTIVO
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <p id="errorDisponibilidad" class="error-modal"></p>
+
+                <div class="modal-acciones">
+
+                    <button
+                        type="button"
+                        class="btn-cancelar"
+                        id="cancelarDisponibilidad"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-guardar"
+                        id="guardarDisponibilidad"
+                    >
+                        Guardar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const cerrar = () => modal.remove();
+
+    document.getElementById("cerrarModalDisponibilidad")
+        .addEventListener("click", cerrar);
+
+    document.getElementById("cancelarDisponibilidad")
+        .addEventListener("click", cerrar);
+
+    modal.addEventListener("click", (evento) => {
+        if (evento.target === modal) {
+            cerrar();
+        }
+    });
+
+    // Enviar formulario
+    document.getElementById("formDisponibilidad")
+        .addEventListener("submit", async (evento) => {
+
+            evento.preventDefault();
+
+            const idGuia = Number(
+                document.getElementById("id_guia").value
+            );
+
+            const diaSemana =
+                document.getElementById("dia_semana").value;
+
+            const horaInicio =
+                document.getElementById("hora_inicio").value;
+
+            const horaFin =
+                document.getElementById("hora_fin").value;
+
+            const estado =
+                document.getElementById("estado_disponibilidad").value;
+
+            const error = document.getElementById("errorDisponibilidad");
+            const botonGuardar = document.getElementById("guardarDisponibilidad");
+
+            error.textContent = "";
+
+            if (!idGuia || !diaSemana || !horaInicio || !horaFin) {
+                error.textContent = "Completá todos los campos.";
+                return;
+            }
+
+            if (horaInicio >= horaFin) {
+                error.textContent = "La hora de inicio debe ser anterior a la hora de fin.";
+                return;
+            }
+
+            const datos = {
+                id_guia: idGuia,
+                dia_semana: diaSemana,
+                hora_inicio: horaInicio,
+                hora_fin: horaFin,
+                estado: estado
+            };
+
+            botonGuardar.disabled = true;
+            botonGuardar.textContent = "Guardando...";
+
+            try {
+
+                if (esEdicion) {
+
+                    await enviarDatos(
+                        `${API_DISPONIBILIDADES}/${disponibilidad.id_disponibilidad}`,
+                        "PUT",
+                        datos
+                    );
+
+                } else {
+
+                    await enviarDatos(
+                        API_DISPONIBILIDADES,
+                        "POST",
+                        datos
+                    );
+                }
+
+                cerrar();
+
+                await cargarDisponibilidades();
+
+                alert(
+                    esEdicion
+                        ? "Disponibilidad actualizada correctamente."
+                        : "Disponibilidad creada correctamente."
+                );
+
+            } catch (error) {
+
+                document.getElementById("errorDisponibilidad").textContent =
+                    error.message;
+
+                botonGuardar.disabled = false;
+                botonGuardar.textContent = "Guardar";
+            }
+        });
+}
+
+// Crear disponibilidad
+if (btnNuevaDisponibilidad) {
+
+    btnNuevaDisponibilidad.addEventListener("click", async () => {
+
+        try {
+
+            // Aseguramos tener los guías cargados
+            if (guias.length === 0) {
+                await cargarGuias();
+            }
+
+            abrirModalDisponibilidad();
+
+        } catch (error) {
+
+            alert(error.message);
+        }
+    });
+}
+
+// Editar disponibilidad
+window.editarDisponibilidad = (id) => {
+
+    const disponibilidad = disponibilidades.find(
+        (item) => Number(item.id_disponibilidad) === Number(id)
+    );
+
+    if (!disponibilidad) return;
+
+    abrirModalDisponibilidad(disponibilidad);
+};
+
+// Activar o desactivar disponibilidad
+window.cambiarEstadoDisponibilidad = async (id) => {
+
+    const disponibilidad = disponibilidades.find(
+        (item) => Number(item.id_disponibilidad) === Number(id)
+    );
+
+    if (!disponibilidad) return;
+
+    const nuevoEstado = disponibilidad.estado === "ACTIVO"
+        ? "INACTIVO"
+        : "ACTIVO";
+
+    const confirmar = confirm(
+        nuevoEstado === "INACTIVO"
+            ? "¿Querés desactivar esta disponibilidad?"
+            : "¿Querés volver a activar esta disponibilidad?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+
+        if (nuevoEstado === "INACTIVO") {
+
+            // DELETE: el backend cambia el estado a INACTIVO
+            const respuesta = await fetch(
+                `${API_DISPONIBILIDADES}/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    resultado.mensaje || "No se pudo desactivar la disponibilidad."
+                );
+            }
+
+        } else {
+
+            // PUT: reactivamos el registro existente
+            await enviarDatos(
+                `${API_DISPONIBILIDADES}/${id}`,
+                "PUT",
+                {
+                    id_guia: disponibilidad.id_guia,
+                    dia_semana: disponibilidad.dia_semana,
+                    hora_inicio: formatearHora(disponibilidad.hora_inicio),
+                    hora_fin: formatearHora(disponibilidad.hora_fin),
+                    estado: "ACTIVO"
+                }
+            );
+        }
+
+        await cargarDisponibilidades();
+
+        alert(
+            nuevoEstado === "ACTIVO"
+                ? "Disponibilidad activada correctamente."
+                : "Disponibilidad desactivada correctamente."
+        );
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+};
+
+// Actualizar la tabla al entrar en la sección
+document.querySelector('[data-seccion="disponibilidades"]')
+    ?.addEventListener("click", cargarDisponibilidades);
+
 // =====================================
 // INICIO
 // =====================================
@@ -1385,3 +1913,4 @@ window.cambiarEstadoCliente = async (id) => {
 cargarServicios();
 cargarGuias();
 cargarClientes();
+cargarDisponibilidades();

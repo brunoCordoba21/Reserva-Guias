@@ -600,3 +600,71 @@ tbody tr:hover {
         padding: 20px;
     }
 }
+
+/* =====================================
+   DISPONIBILIDADES
+===================================== */
+
+.estado-disponibilidad {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.estado-disponibilidad.activo {
+    background: #ddf5e5;
+    color: #26934a;
+}
+
+.estado-disponibilidad.inactivo {
+    background: #ffe1e1;
+    color: #c0392b;
+}
+
+.btn-activar-disponibilidad {
+    background: #ddf5e5;
+    color: #26934a;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.btn-activar-disponibilidad:hover {
+    background: #c5ebd1;
+}
+
+.btn-editar-disponibilidad {
+    background: #fff2c5;
+    color: #a97800;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.btn-editar-disponibilidad:hover {
+    background: #ffe8a0;
+}
+
+.sin-registros {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+    font-size: 12px;
+}
+
+.info-disponibilidad {
+    background: #fff8e5;
+    border-left: 4px solid #d99500;
+    padding: 13px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: #66501c;
+    margin-bottom: 18px;
+}
+
