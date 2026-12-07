@@ -6,10 +6,26 @@ import {
     obtenerPorId,
     crear,
     actualizar,
-    eliminar
+    eliminar,
+    asignarServicios,
+    obtenerPorServicio
 } from "../controllers/guia.controller.js";
 
 const router = express.Router();
+
+// =====================================
+// RUTAS DE SERVICIOS
+// =====================================
+
+// Obtener guías disponibles para un servicio
+router.get("/servicio/:idServicio", obtenerPorServicio);
+
+// Asignar servicios a un guía
+router.post("/:id/servicios", asignarServicios);
+
+// =====================================
+// CRUD DE GUÍAS
+// =====================================
 
 // Obtener todos los guías
 router.get("/", obtenerTodos);

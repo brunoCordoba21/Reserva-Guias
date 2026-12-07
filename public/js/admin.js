@@ -1,4 +1,3 @@
-
 const API_SERVICIOS = "/api/servicios";
 const API_GUIAS = "/api/guias";
 const API_CLIENTES = "/api/clientes";
@@ -12,18 +11,36 @@ const secciones = document.querySelectorAll(".seccion");
 
 botonesMenu.forEach((boton) => {
     boton.addEventListener("click", () => {
+
         botonesMenu.forEach((item) => item.classList.remove("activo"));
         secciones.forEach((seccion) => seccion.classList.remove("activa"));
 
         boton.classList.add("activo");
 
         const nombreSeccion = boton.dataset.seccion;
+
         document.getElementById(nombreSeccion).classList.add("activa");
     });
 });
 
 // =====================================
-// FUNCIONES GENERALES DEL MODAL
+// VARIABLES GENERALES
+// =====================================
+
+let servicios = [];
+let guias = [];
+let clientes = [];
+
+const tablaServicios = document.getElementById("tablaServicios");
+const tablaGuias = document.getElementById("tablaGuias");
+const tablaClientes = document.getElementById("tablaClientes");
+
+const btnNuevoServicio = document.getElementById("btnNuevoServicio");
+const btnNuevoGuia = document.getElementById("btnNuevoGuia");
+const btnNuevoCliente = document.getElementById("btnNuevoCliente");
+
+// =====================================
+// FUNCIONES GENERALES
 // =====================================
 
 function escaparHTML(valor) {
@@ -35,6 +52,31 @@ function escaparHTML(valor) {
         "'": "&#039;"
     })[caracter]);
 }
+
+async function enviarDatos(url, metodo, datos) {
+
+    const respuesta = await fetch(url, {
+        method: metodo,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado.mensaje || "No se pudo completar la operación"
+        );
+    }
+
+    return resultado;
+}
+
+// =====================================
+// MODAL GENERAL PARA FORMULARIOS
+// =====================================
 
 function abrirModal(titulo, campos, registro, guardar) {
 
@@ -190,10 +232,12 @@ function abrirModal(titulo, campos, registro, guardar) {
             botonGuardar.textContent = "Guardando...";
 
             try {
+
                 await guardar(datos);
                 cerrar();
 
             } catch (error) {
+
                 document.getElementById("errorModal").textContent =
                     error.message || "Ocurrió un error";
 
@@ -203,41 +247,15 @@ function abrirModal(titulo, campos, registro, guardar) {
         });
 }
 
-// Enviar información al backend
-async function enviarDatos(url, metodo, datos) {
-
-    const respuesta = await fetch(url, {
-        method: metodo,
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(datos)
-    });
-
-    const resultado = await respuesta.json();
-
-    if (!respuesta.ok) {
-        throw new Error(
-            resultado.mensaje || "No se pudo completar la operación"
-        );
-    }
-
-    return resultado;
-}
-
 // =====================================
 // SERVICIOS
 // =====================================
-
-const tablaServicios = document.getElementById("tablaServicios");
-const btnNuevoServicio = document.getElementById("btnNuevoServicio");
-
-let servicios = [];
 
 // Obtener servicios
 async function cargarServicios() {
 
     try {
+
         const respuesta = await fetch(API_SERVICIOS);
 
         if (!respuesta.ok) {
@@ -248,6 +266,11 @@ async function cargarServicios() {
 
         mostrarServicios();
         actualizarTotalServicios();
+
+        // Actualizar los nombres de los servicios en la tabla de guías
+        if (guias.length > 0) {
+            mostrarGuias();
+        }
 
     } catch (error) {
         console.error(error);
@@ -268,14 +291,18 @@ function mostrarServicios() {
             <td>${servicio.id_servicio}</td>
             <td>${escaparHTML(servicio.nombre_servicio)}</td>
             <td>${escaparHTML(servicio.descripcion || "-")}</td>
-            <td>${
-                servicio.duracion_min_horas !== null &&
-                servicio.duracion_min_horas !== undefined &&
-                servicio.duracion_max_horas !== null &&
-                servicio.duracion_max_horas !== undefined
-                    ? `${servicio.duracion_min_horas} a ${servicio.duracion_max_horas} horas`
-                    : "-"
-            }</td>
+
+            <td>
+                ${
+                    servicio.duracion_min_horas !== null &&
+                    servicio.duracion_min_horas !== undefined &&
+                    servicio.duracion_max_horas !== null &&
+                    servicio.duracion_max_horas !== undefined
+                        ? `${servicio.duracion_min_horas} a ${servicio.duracion_max_horas} horas`
+                        : "-"
+                }
+            </td>
+
             <td>$${Number(servicio.precio).toLocaleString("es-AR")}</td>
             <td>${escaparHTML(servicio.estado)}</td>
 
@@ -309,7 +336,7 @@ function mostrarServicios() {
     });
 }
 
-// Actualizar contador
+// Actualizar contador de servicios
 function actualizarTotalServicios() {
 
     const contador = document.getElementById("totalServicios");
@@ -329,13 +356,11 @@ btnNuevoServicio.addEventListener("click", () => {
             etiqueta: "Nombre del servicio",
             obligatorio: true
         },
-
         {
             nombre: "descripcion",
             etiqueta: "Descripción",
             anchoCompleto: true
         },
-
         {
             nombre: "duracion_min_horas",
             etiqueta: "Horas mínimas",
@@ -343,7 +368,6 @@ btnNuevoServicio.addEventListener("click", () => {
             min: 1,
             obligatorio: true
         },
-
         {
             nombre: "duracion_max_horas",
             etiqueta: "Horas máximas",
@@ -351,7 +375,6 @@ btnNuevoServicio.addEventListener("click", () => {
             min: 1,
             obligatorio: true
         },
-
         {
             nombre: "precio",
             etiqueta: "Precio",
@@ -360,7 +383,6 @@ btnNuevoServicio.addEventListener("click", () => {
             step: "0.01",
             obligatorio: true
         },
-
         {
             nombre: "estado",
             etiqueta: "Estado",
@@ -409,7 +431,7 @@ btnNuevoServicio.addEventListener("click", () => {
 window.editarServicio = (id) => {
 
     const servicio = servicios.find(
-        (item) => item.id_servicio === id
+        (item) => Number(item.id_servicio) === Number(id)
     );
 
     if (!servicio) return;
@@ -421,13 +443,11 @@ window.editarServicio = (id) => {
             etiqueta: "Nombre del servicio",
             obligatorio: true
         },
-
         {
             nombre: "descripcion",
             etiqueta: "Descripción",
             anchoCompleto: true
         },
-
         {
             nombre: "duracion_min_horas",
             etiqueta: "Horas mínimas",
@@ -435,7 +455,6 @@ window.editarServicio = (id) => {
             min: 1,
             obligatorio: true
         },
-
         {
             nombre: "duracion_max_horas",
             etiqueta: "Horas máximas",
@@ -443,7 +462,6 @@ window.editarServicio = (id) => {
             min: 1,
             obligatorio: true
         },
-
         {
             nombre: "precio",
             etiqueta: "Precio",
@@ -452,7 +470,6 @@ window.editarServicio = (id) => {
             step: "0.01",
             obligatorio: true
         },
-
         {
             nombre: "estado",
             etiqueta: "Estado",
@@ -518,6 +535,7 @@ window.cambiarEstadoServicio = async (id) => {
     if (!confirmar) return;
 
     try {
+
         await enviarDatos(`${API_SERVICIOS}/${id}`, "PUT", {
             nombre_servicio: servicio.nombre_servicio,
             descripcion: servicio.descripcion ?? null,
@@ -541,18 +559,14 @@ window.cambiarEstadoServicio = async (id) => {
 };
 
 // =====================================
-// CRUD DE GUÍAS
+// GUÍAS
 // =====================================
-
-const tablaGuias = document.getElementById("tablaGuias");
-const btnNuevoGuia = document.getElementById("btnNuevoGuia");
-
-let guias = [];
 
 // Obtener guías
 async function cargarGuias() {
 
     try {
+
         const respuesta = await fetch(API_GUIAS);
 
         if (!respuesta.ok) {
@@ -579,6 +593,28 @@ function mostrarGuias() {
 
         const fila = document.createElement("tr");
 
+        // Obtener los nombres de los servicios del guía
+        const nombresServicios = (guia.servicios || [])
+            .map((relacion) => {
+
+                const idServicio = Number(
+                    relacion.id_servicio ?? relacion.servicio?.id_servicio
+                );
+
+                const servicio = servicios.find(
+                    (item) => Number(item.id_servicio) === idServicio
+                );
+
+                return relacion.servicio?.nombre_servicio
+                    || relacion.nombre_servicio
+                    || servicio?.nombre_servicio
+                    || `Servicio #${idServicio}`;
+            });
+
+        const textoServicios = nombresServicios.length > 0
+            ? nombresServicios.map(escaparHTML).join(", ")
+            : "Sin servicios";
+
         fila.innerHTML = `
             <td>${guia.id_guia}</td>
             <td>${escaparHTML(guia.nombre)}</td>
@@ -586,6 +622,7 @@ function mostrarGuias() {
             <td>${escaparHTML(guia.dni)}</td>
             <td>${escaparHTML(guia.telefono || "-")}</td>
             <td>${escaparHTML(guia.estado || "-")}</td>
+            <td>${textoServicios}</td>
 
             <td>
                 <button
@@ -593,6 +630,14 @@ function mostrarGuias() {
                     onclick="editarGuia(${guia.id_guia})"
                 >
                     Editar
+                </button>
+
+                <button
+                    class="btn-editar"
+                    onclick="asignarServiciosGuia(${guia.id_guia})"
+                    ${guia.estado !== "ACTIVO" ? "disabled" : ""}
+                >
+                    Asignar servicios
                 </button>
 
                 ${
@@ -612,7 +657,7 @@ function mostrarGuias() {
     });
 }
 
-// Actualizar contador
+// Actualizar contador de guías
 function actualizarTotalGuias() {
 
     const contador = document.getElementById("totalGuias");
@@ -621,6 +666,221 @@ function actualizarTotalGuias() {
         contador.textContent = guias.length;
     }
 }
+
+// =====================================
+// ASIGNAR SERVICIOS A UN GUÍA
+// =====================================
+
+window.asignarServiciosGuia = async (idGuia) => {
+
+    const guia = guias.find(
+        (item) => Number(item.id_guia) === Number(idGuia)
+    );
+
+    if (!guia) return;
+
+    try {
+
+        // Consultar servicios activos
+        const respuesta = await fetch(API_SERVICIOS);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron obtener los servicios");
+        }
+
+        const listaServicios = await respuesta.json();
+
+        const serviciosActivos = listaServicios.filter(
+            (servicio) => servicio.estado === "ACTIVO"
+        );
+
+        // Obtener identificadores de servicios ya asignados
+        const serviciosAsignados = (guia.servicios || []).map((relacion) => {
+            return Number(
+                relacion.id_servicio ?? relacion.servicio?.id_servicio
+            );
+        });
+
+        // Generar casillas de selección
+        let casillasHTML = "";
+
+        serviciosActivos.forEach((servicio) => {
+
+            const yaAsignado = serviciosAsignados.includes(
+                Number(servicio.id_servicio)
+            );
+
+            casillasHTML += `
+                <label class="campo-servicio">
+
+                    <input
+                        type="checkbox"
+                        name="servicios"
+                        value="${servicio.id_servicio}"
+                        ${yaAsignado ? "checked disabled" : ""}
+                    >
+
+                    <span>
+                        ${escaparHTML(servicio.nombre_servicio)}
+                        ${yaAsignado ? "(Ya asignado)" : ""}
+                    </span>
+
+                </label>
+            `;
+        });
+
+        if (serviciosActivos.length === 0) {
+            casillasHTML = `
+                <p>No hay servicios activos disponibles.</p>
+            `;
+        }
+
+        // Crear modal
+        document.getElementById("modalServicios")?.remove();
+
+        const modal = document.createElement("div");
+
+        modal.id = "modalServicios";
+        modal.className = "modal-overlay";
+
+        modal.innerHTML = `
+            <div class="modal-contenido">
+
+                <div class="modal-encabezado">
+                    <div>
+                        <span>GESTIÓN DEL SISTEMA</span>
+                        <h2>Asignar servicios</h2>
+
+                        <p>
+                            Guía: ${escaparHTML(guia.nombre)}
+                            ${escaparHTML(guia.apellido)}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="modal-cerrar"
+                        id="cerrarModalServicios"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <form id="formServicios">
+
+                    <p>Seleccioná los servicios que ofrece este guía:</p>
+
+                    <div class="lista-servicios">
+                        ${casillasHTML}
+                    </div>
+
+                    <p id="errorServicios" class="error-modal"></p>
+
+                    <div class="modal-acciones">
+
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            id="cancelarServicios"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-guardar"
+                            ${serviciosActivos.length === 0 ? "disabled" : ""}
+                        >
+                            Guardar asignación
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // Cerrar modal
+        const cerrarModal = () => modal.remove();
+
+        document.getElementById("cerrarModalServicios")
+            .addEventListener("click", cerrarModal);
+
+        document.getElementById("cancelarServicios")
+            .addEventListener("click", cerrarModal);
+
+        modal.addEventListener("click", (evento) => {
+            if (evento.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Enviar asignación al backend
+        document.getElementById("formServicios")
+            .addEventListener("submit", async (evento) => {
+
+                evento.preventDefault();
+
+                const formulario = evento.target;
+
+                // Solo enviar las casillas nuevas que fueron seleccionadas
+                const seleccionados = Array.from(
+                    formulario.querySelectorAll(
+                        'input[name="servicios"]:checked:not(:disabled)'
+                    )
+                ).map((input) => Number(input.value));
+
+                if (seleccionados.length === 0) {
+
+                    document.getElementById("errorServicios").textContent =
+                        "Seleccioná al menos un servicio nuevo.";
+
+                    return;
+                }
+
+                const botonGuardar = formulario.querySelector(
+                    'button[type="submit"]'
+                );
+
+                botonGuardar.disabled = true;
+                botonGuardar.textContent = "Guardando...";
+
+                try {
+
+                    await enviarDatos(
+                        `${API_GUIAS}/${idGuia}/servicios`,
+                        "POST",
+                        {
+                            servicios: seleccionados
+                        }
+                    );
+
+                    alert("Servicios asignados correctamente.");
+
+                    cerrarModal();
+
+                    // Volver a consultar los guías para actualizar la tabla
+                    await cargarGuias();
+
+                } catch (error) {
+
+                    document.getElementById("errorServicios").textContent =
+                        error.message;
+
+                    botonGuardar.disabled = false;
+                    botonGuardar.textContent = "Guardar asignación";
+                }
+            });
+
+    } catch (error) {
+
+        console.error(error);
+        alert(error.message);
+    }
+};
 
 // Crear guía
 btnNuevoGuia.addEventListener("click", () => {
@@ -632,55 +892,46 @@ btnNuevoGuia.addEventListener("click", () => {
             etiqueta: "Nombre",
             obligatorio: true
         },
-
         {
             nombre: "apellido",
             etiqueta: "Apellido",
             obligatorio: true
         },
-
         {
             nombre: "dni",
             etiqueta: "DNI",
             obligatorio: true
         },
-
         {
             nombre: "correo_electronico",
             etiqueta: "Correo electrónico",
             tipo: "email",
             obligatorio: true
         },
-
         {
             nombre: "contrasena",
             etiqueta: "Contraseña",
             tipo: "password",
             obligatorio: true
         },
-
         {
             nombre: "telefono",
             etiqueta: "Teléfono"
         },
-
         {
             nombre: "experiencia",
             etiqueta: "Años de experiencia",
             tipo: "number",
             min: 0
         },
-
         {
             nombre: "especialidad",
             etiqueta: "Especialidad"
         },
-
         {
             nombre: "matricula",
             etiqueta: "Matrícula"
         },
-
         {
             nombre: "tarifa_base",
             etiqueta: "Tarifa base",
@@ -688,7 +939,6 @@ btnNuevoGuia.addEventListener("click", () => {
             min: 0,
             step: "0.01"
         },
-
         {
             nombre: "descripcion",
             etiqueta: "Descripción",
@@ -737,7 +987,7 @@ btnNuevoGuia.addEventListener("click", () => {
 window.editarGuia = (id) => {
 
     const guia = guias.find(
-        (item) => item.id_guia === id
+        (item) => Number(item.id_guia) === Number(id)
     );
 
     if (!guia) return;
@@ -749,41 +999,34 @@ window.editarGuia = (id) => {
             etiqueta: "Nombre",
             obligatorio: true
         },
-
         {
             nombre: "apellido",
             etiqueta: "Apellido",
             obligatorio: true
         },
-
         {
             nombre: "dni",
             etiqueta: "DNI",
             obligatorio: true
         },
-
         {
             nombre: "telefono",
             etiqueta: "Teléfono"
         },
-
         {
             nombre: "experiencia",
             etiqueta: "Años de experiencia",
             tipo: "number",
             min: 0
         },
-
         {
             nombre: "especialidad",
             etiqueta: "Especialidad"
         },
-
         {
             nombre: "matricula",
             etiqueta: "Matrícula"
         },
-
         {
             nombre: "tarifa_base",
             etiqueta: "Tarifa base",
@@ -791,13 +1034,11 @@ window.editarGuia = (id) => {
             min: 0,
             step: "0.01"
         },
-
         {
             nombre: "descripcion",
             etiqueta: "Descripción",
             anchoCompleto: true
         },
-
         {
             nombre: "estado",
             etiqueta: "Estado",
@@ -835,7 +1076,7 @@ window.editarGuia = (id) => {
     });
 };
 
-// Desactivar guía (baja lógica)
+// Desactivar guía
 window.eliminarGuia = async (id) => {
 
     const confirmar = confirm(
@@ -845,6 +1086,7 @@ window.eliminarGuia = async (id) => {
     if (!confirmar) return;
 
     try {
+
         const respuesta = await fetch(`${API_GUIAS}/${id}`, {
             method: "DELETE"
         });
@@ -867,13 +1109,8 @@ window.eliminarGuia = async (id) => {
 };
 
 // =====================================
-// CRUD DE CLIENTES
+// CLIENTES
 // =====================================
-
-const tablaClientes = document.getElementById("tablaClientes");
-const btnNuevoCliente = document.getElementById("btnNuevoCliente");
-
-let clientes = [];
 
 // Obtener clientes
 async function cargarClientes() {
@@ -881,6 +1118,7 @@ async function cargarClientes() {
     if (!tablaClientes) return;
 
     try {
+
         const respuesta = await fetch(API_CLIENTES);
 
         if (!respuesta.ok) {
@@ -951,7 +1189,7 @@ function mostrarClientes() {
     });
 }
 
-// Actualizar contador
+// Actualizar contador de clientes
 function actualizarTotalClientes() {
 
     const contador = document.getElementById("totalClientes");
@@ -963,6 +1201,7 @@ function actualizarTotalClientes() {
 
 // Crear cliente
 if (btnNuevoCliente) {
+
     btnNuevoCliente.addEventListener("click", () => {
 
         abrirModal("Nuevo cliente", [
@@ -972,38 +1211,32 @@ if (btnNuevoCliente) {
                 etiqueta: "Nombre",
                 obligatorio: true
             },
-
             {
                 nombre: "apellido",
                 etiqueta: "Apellido",
                 obligatorio: true
             },
-
             {
                 nombre: "dni",
                 etiqueta: "DNI",
                 obligatorio: true
             },
-
             {
                 nombre: "correo_electronico",
                 etiqueta: "Correo electrónico",
                 tipo: "email",
                 obligatorio: true
             },
-
             {
                 nombre: "contrasena",
                 etiqueta: "Contraseña",
                 tipo: "password",
                 obligatorio: true
             },
-
             {
                 nombre: "telefono",
                 etiqueta: "Teléfono"
             },
-
             {
                 nombre: "fecha_nacimiento",
                 etiqueta: "Fecha de nacimiento",
@@ -1042,7 +1275,6 @@ window.editarCliente = (id) => {
 
     if (!cliente) return;
 
-    // Adaptar la fecha al formato que espera el input date
     const clienteFormulario = {
         ...cliente,
         fecha_nacimiento: cliente.fecha_nacimiento
@@ -1057,24 +1289,20 @@ window.editarCliente = (id) => {
             etiqueta: "Nombre",
             obligatorio: true
         },
-
         {
             nombre: "apellido",
             etiqueta: "Apellido",
             obligatorio: true
         },
-
         {
             nombre: "dni",
             etiqueta: "DNI",
             obligatorio: true
         },
-
         {
             nombre: "telefono",
             etiqueta: "Teléfono"
         },
-
         {
             nombre: "fecha_nacimiento",
             etiqueta: "Fecha de nacimiento",
@@ -1135,7 +1363,6 @@ window.cambiarEstadoCliente = async (id) => {
                 "PATCH",
                 {}
             );
-
         }
 
         alert(

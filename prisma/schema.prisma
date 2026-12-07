@@ -202,7 +202,7 @@ model Reserva {
   id_usuario              Int
   id_excursion_programada Int
   cantidad_personas       Int
-
+  estado String @default("PENDIENTE") @db.VarChar(20)
   cliente              Cliente              @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
   usuario              Usuario              @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
   excursion_programada ExcursionProgramada  @relation(fields: [id_excursion_programada], references: [id_excursion_programada], onDelete: Restrict)
