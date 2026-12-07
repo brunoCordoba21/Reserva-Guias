@@ -5,10 +5,9 @@ import * as guiaService from "../services/guia.service.js";
 export const obtenerTodos = async (req, res) => {
     try {
         const guias = await guiaService.obtenerTodos();
-
         res.json(guias);
     } catch (error) {
-        res.status(500).json({
+        res.status(error.statusCode || 500).json({
             mensaje: "Error al obtener los guías",
             error: error.message
         });
@@ -19,7 +18,6 @@ export const obtenerTodos = async (req, res) => {
 export const obtenerPorId = async (req, res) => {
     try {
         const guia = await guiaService.obtenerPorId(req.params.id);
-
         res.json(guia);
     } catch (error) {
         res.status(error.statusCode || 500).json({
@@ -63,14 +61,54 @@ export const actualizar = async (req, res) => {
     }
 };
 
-// DELETE: Eliminar guía
+// DELETE: Desactivar guía
 export const eliminar = async (req, res) => {
     try {
         await guiaService.eliminar(req.params.id);
 
         res.json({
-            mensaje: "Guía eliminado correctamente"
+            mensaje: "Guía desactivado correctamente"
         });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            mensaje: error.message
+        });
+    }
+};
+
+// =====================================
+// POST: Asignar servicios a un guía
+// =====================================
+
+export const asignarServicios = async (req, res) => {
+    try {
+        const resultado = await guiaService.asignarServicios(
+            req.params.id,
+            req.body
+        );
+
+        res.status(200).json({
+            mensaje: "Servicios asignados correctamente",
+            guia: resultado
+        });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            mensaje: error.message
+        });
+    }
+};
+
+// =====================================
+// GET: Obtener guías por servicio
+// =====================================
+
+export const obtenerPorServicio = async (req, res) => {
+    try {
+        const guias = await guiaService.obtenerPorServicio(
+            req.params.idServicio
+        );
+
+        res.json(guias);
     } catch (error) {
         res.status(error.statusCode || 500).json({
             mensaje: error.message

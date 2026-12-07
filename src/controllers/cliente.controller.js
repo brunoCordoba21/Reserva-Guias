@@ -5,6 +5,7 @@ import * as clienteService from "../services/cliente.service.js";
 export const obtenerTodos = async (req, res) => {
     try {
         const clientes = await clienteService.obtenerTodos();
+
         res.status(200).json(clientes);
     } catch (error) {
         res.status(error.statusCode || 500).json({
@@ -17,6 +18,7 @@ export const obtenerTodos = async (req, res) => {
 export const obtenerPorId = async (req, res) => {
     try {
         const cliente = await clienteService.obtenerPorId(req.params.id);
+
         res.status(200).json(cliente);
     } catch (error) {
         res.status(error.statusCode || 500).json({
@@ -63,10 +65,27 @@ export const actualizar = async (req, res) => {
 // DELETE /api/clientes/:id
 export const eliminar = async (req, res) => {
     try {
-        await clienteService.eliminar(req.params.id);
+        const cliente = await clienteService.eliminar(req.params.id);
 
         res.status(200).json({
-            mensaje: "Cliente eliminado correctamente"
+            mensaje: "Cliente desactivado correctamente",
+            cliente
+        });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            mensaje: error.message
+        });
+    }
+};
+
+// PATCH /api/clientes/:id/activar
+export const activar = async (req, res) => {
+    try {
+        const cliente = await clienteService.activar(req.params.id);
+
+        res.status(200).json({
+            mensaje: "Cliente activado correctamente",
+            cliente
         });
     } catch (error) {
         res.status(error.statusCode || 500).json({

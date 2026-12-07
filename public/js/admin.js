@@ -1,5 +1,7 @@
 
 const API_SERVICIOS = "/api/servicios";
+const API_GUIAS = "/api/guias";
+const API_CLIENTES = "/api/clientes";
 
 // =====================================
 // NAVEGACIÓN DEL PANEL
@@ -21,6 +23,209 @@ botonesMenu.forEach((boton) => {
 });
 
 // =====================================
+// FUNCIONES GENERALES DEL MODAL
+// =====================================
+
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, (caracter) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caracter]);
+}
+
+function abrirModal(titulo, campos, registro, guardar) {
+
+    document.getElementById("modalFormulario")?.remove();
+
+    const camposHTML = campos.map((campo) => {
+
+        const valor = registro
+            ? registro[campo.nombre]
+            : (campo.defecto ?? "");
+
+        if (campo.tipo === "select") {
+            return `
+                <div class="campo-modal">
+                    <label for="${campo.nombre}">${campo.etiqueta}</label>
+
+                    <select
+                        id="${campo.nombre}"
+                        name="${campo.nombre}"
+                        ${campo.obligatorio ? "required" : ""}
+                    >
+                        ${campo.opciones.map((opcion) => `
+                            <option
+                                value="${opcion}"
+                                ${valor === opcion ? "selected" : ""}
+                            >
+                                ${opcion}
+                            </option>
+                        `).join("")}
+                    </select>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="campo-modal ${campo.anchoCompleto ? "campo-completo" : ""}">
+                <label for="${campo.nombre}">${campo.etiqueta}</label>
+
+                <input
+                    type="${campo.tipo || "text"}"
+                    id="${campo.nombre}"
+                    name="${campo.nombre}"
+                    value="${escaparHTML(valor)}"
+                    placeholder="${campo.placeholder || ""}"
+                    ${campo.obligatorio ? "required" : ""}
+                    ${campo.min !== undefined ? `min="${campo.min}"` : ""}
+                    ${campo.step ? `step="${campo.step}"` : ""}
+                >
+            </div>
+        `;
+    }).join("");
+
+    const modal = document.createElement("div");
+
+    modal.id = "modalFormulario";
+    modal.className = "modal-overlay";
+
+    modal.innerHTML = `
+        <div class="modal-contenido">
+
+            <div class="modal-encabezado">
+                <div>
+                    <span>GESTIÓN DEL SISTEMA</span>
+                    <h2>${titulo}</h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="modal-cerrar"
+                    id="cerrarModal"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <form id="formularioModal">
+
+                <div class="modal-campos">
+                    ${camposHTML}
+                </div>
+
+                <p id="errorModal" class="error-modal"></p>
+
+                <div class="modal-acciones">
+
+                    <button
+                        type="button"
+                        class="btn-cancelar"
+                        id="cancelarModal"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn-guardar"
+                        id="guardarModal"
+                    >
+                        Guardar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const cerrar = () => modal.remove();
+
+    document.getElementById("cerrarModal")
+        .addEventListener("click", cerrar);
+
+    document.getElementById("cancelarModal")
+        .addEventListener("click", cerrar);
+
+    modal.addEventListener("click", (evento) => {
+        if (evento.target === modal) {
+            cerrar();
+        }
+    });
+
+    document.getElementById("formularioModal")
+        .addEventListener("submit", async (evento) => {
+
+            evento.preventDefault();
+
+            const formulario = evento.target;
+            const datos = {};
+
+            campos.forEach((campo) => {
+
+                const valor = formulario.elements[campo.nombre].value.trim();
+
+                if (campo.tipo === "number") {
+                    datos[campo.nombre] = valor === ""
+                        ? null
+                        : Number(valor);
+                } else {
+                    datos[campo.nombre] = valor === ""
+                        ? null
+                        : valor;
+                }
+            });
+
+            const error = document.getElementById("errorModal");
+            const botonGuardar = document.getElementById("guardarModal");
+
+            error.textContent = "";
+            botonGuardar.disabled = true;
+            botonGuardar.textContent = "Guardando...";
+
+            try {
+                await guardar(datos);
+                cerrar();
+
+            } catch (error) {
+                document.getElementById("errorModal").textContent =
+                    error.message || "Ocurrió un error";
+
+                botonGuardar.disabled = false;
+                botonGuardar.textContent = "Guardar";
+            }
+        });
+}
+
+// Enviar información al backend
+async function enviarDatos(url, metodo, datos) {
+
+    const respuesta = await fetch(url, {
+        method: metodo,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(datos)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(
+            resultado.mensaje || "No se pudo completar la operación"
+        );
+    }
+
+    return resultado;
+}
+
+// =====================================
 // SERVICIOS
 // =====================================
 
@@ -29,8 +234,9 @@ const btnNuevoServicio = document.getElementById("btnNuevoServicio");
 
 let servicios = [];
 
-// Obtener servicios del backend
+// Obtener servicios
 async function cargarServicios() {
+
     try {
         const respuesta = await fetch(API_SERVICIOS);
 
@@ -45,34 +251,57 @@ async function cargarServicios() {
 
     } catch (error) {
         console.error(error);
-        alert("Error al cargar los servicios");
+        alert(error.message);
     }
 }
 
-// Mostrar servicios en la tabla
+// Mostrar servicios
 function mostrarServicios() {
+
     tablaServicios.innerHTML = "";
 
     servicios.forEach((servicio) => {
+
         const fila = document.createElement("tr");
 
         fila.innerHTML = `
             <td>${servicio.id_servicio}</td>
-            <td>${servicio.nombre_servicio}</td>
-            <td>${servicio.descripcion || "-"}</td>
-            <td>${servicio.duracion ?? "-"}</td>
+            <td>${escaparHTML(servicio.nombre_servicio)}</td>
+            <td>${escaparHTML(servicio.descripcion || "-")}</td>
+            <td>${
+                servicio.duracion_min_horas !== null &&
+                servicio.duracion_min_horas !== undefined &&
+                servicio.duracion_max_horas !== null &&
+                servicio.duracion_max_horas !== undefined
+                    ? `${servicio.duracion_min_horas} a ${servicio.duracion_max_horas} horas`
+                    : "-"
+            }</td>
             <td>$${Number(servicio.precio).toLocaleString("es-AR")}</td>
-            <td>${servicio.estado}</td>
+            <td>${escaparHTML(servicio.estado)}</td>
+
             <td>
-                <button class="btn-editar"
-                    onclick="editarServicio(${servicio.id_servicio})">
+                <button
+                    class="btn-editar"
+                    onclick="editarServicio(${servicio.id_servicio})"
+                >
                     Editar
                 </button>
 
-                <button class="btn-eliminar"
-                    onclick="eliminarServicio(${servicio.id_servicio})">
-                    Eliminar
-                </button>
+                ${
+                    servicio.estado === "ACTIVO"
+                        ? `<button
+                            class="btn-eliminar"
+                            onclick="cambiarEstadoServicio(${servicio.id_servicio})"
+                        >
+                            Desactivar
+                        </button>`
+                        : `<button
+                            class="btn-editar"
+                            onclick="cambiarEstadoServicio(${servicio.id_servicio})"
+                        >
+                            Activar
+                        </button>`
+                }
             </td>
         `;
 
@@ -80,8 +309,9 @@ function mostrarServicios() {
     });
 }
 
-// Actualizar contador del inicio
+// Actualizar contador
 function actualizarTotalServicios() {
+
     const contador = document.getElementById("totalServicios");
 
     if (contador) {
@@ -90,192 +320,220 @@ function actualizarTotalServicios() {
 }
 
 // Crear servicio
-btnNuevoServicio.addEventListener("click", async () => {
-    const nombre = prompt("Nombre del servicio:");
+btnNuevoServicio.addEventListener("click", () => {
 
-    if (nombre === null) return;
+    abrirModal("Nuevo servicio", [
 
-    const nombre_servicio = nombre.trim();
+        {
+            nombre: "nombre_servicio",
+            etiqueta: "Nombre del servicio",
+            obligatorio: true
+        },
 
-    if (!nombre_servicio) {
-        alert("El nombre es obligatorio");
-        return;
-    }
+        {
+            nombre: "descripcion",
+            etiqueta: "Descripción",
+            anchoCompleto: true
+        },
 
-    const descripcion = prompt("Descripción del servicio:") ?? "";
-    const duracionTexto = prompt("Duración en horas (dejar vacío si no corresponde):");
+        {
+            nombre: "duracion_min_horas",
+            etiqueta: "Horas mínimas",
+            tipo: "number",
+            min: 1,
+            obligatorio: true
+        },
 
-    if (duracionTexto === null) return;
+        {
+            nombre: "duracion_max_horas",
+            etiqueta: "Horas máximas",
+            tipo: "number",
+            min: 1,
+            obligatorio: true
+        },
 
-    const precioTexto = prompt("Precio del servicio:");
+        {
+            nombre: "precio",
+            etiqueta: "Precio",
+            tipo: "number",
+            min: 0,
+            step: "0.01",
+            obligatorio: true
+        },
 
-    if (precioTexto === null) return;
-
-    const estado = prompt("Estado: ACTIVO o INACTIVO", "ACTIVO");
-
-    if (estado === null) return;
-
-    const duracion = duracionTexto.trim() === ""
-        ? null
-        : Number(duracionTexto);
-
-    const precio = Number(precioTexto);
-
-    const datos = {
-        nombre_servicio,
-        descripcion: descripcion.trim(),
-        duracion,
-        precio,
-        estado: estado.trim().toUpperCase()
-    };
-
-    if (
-        !Number.isFinite(precio) ||
-        precio < 0 ||
-        (duracion !== null &&
-            (!Number.isInteger(duracion) || duracion <= 0)) ||
-        !["ACTIVO", "INACTIVO"].includes(datos.estado)
-    ) {
-        alert("Revisá el precio, la duración y el estado ingresados.");
-        return;
-    }
-
-    try {
-        const respuesta = await fetch(API_SERVICIOS, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(datos)
-        });
-
-        const resultado = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo crear el servicio");
+        {
+            nombre: "estado",
+            etiqueta: "Estado",
+            tipo: "select",
+            opciones: ["ACTIVO", "INACTIVO"],
+            defecto: "ACTIVO"
         }
 
-        alert("Servicio creado correctamente");
-        cargarServicios();
+    ], null, async (datos) => {
 
-    } catch (error) {
-        alert(error.message);
-    }
+        if (!datos.nombre_servicio) {
+            throw new Error("El nombre es obligatorio");
+        }
+
+        if (!Number.isFinite(datos.precio) || datos.precio < 0) {
+            throw new Error("Ingresá un precio válido");
+        }
+
+        if (
+            !Number.isInteger(datos.duracion_min_horas) ||
+            datos.duracion_min_horas <= 0
+        ) {
+            throw new Error("Las horas mínimas deben ser un entero positivo");
+        }
+
+        if (
+            !Number.isInteger(datos.duracion_max_horas) ||
+            datos.duracion_max_horas <= 0
+        ) {
+            throw new Error("Las horas máximas deben ser un entero positivo");
+        }
+
+        if (datos.duracion_min_horas > datos.duracion_max_horas) {
+            throw new Error("Las horas mínimas no pueden superar las máximas");
+        }
+
+        await enviarDatos(API_SERVICIOS, "POST", datos);
+
+        await cargarServicios();
+
+        alert("Servicio creado correctamente");
+    });
 });
 
 // Editar servicio
-window.editarServicio = async (id) => {
+window.editarServicio = (id) => {
+
     const servicio = servicios.find(
         (item) => item.id_servicio === id
     );
 
     if (!servicio) return;
 
-    const nombre = prompt("Nombre del servicio:", servicio.nombre_servicio);
+    abrirModal("Editar servicio", [
 
-    if (nombre === null) return;
+        {
+            nombre: "nombre_servicio",
+            etiqueta: "Nombre del servicio",
+            obligatorio: true
+        },
 
-    const nombre_servicio = nombre.trim();
+        {
+            nombre: "descripcion",
+            etiqueta: "Descripción",
+            anchoCompleto: true
+        },
 
-    if (!nombre_servicio) {
-        alert("El nombre es obligatorio");
-        return;
-    }
+        {
+            nombre: "duracion_min_horas",
+            etiqueta: "Horas mínimas",
+            tipo: "number",
+            min: 1,
+            obligatorio: true
+        },
 
-    const descripcion = prompt(
-        "Descripción:",
-        servicio.descripcion || ""
-    );
+        {
+            nombre: "duracion_max_horas",
+            etiqueta: "Horas máximas",
+            tipo: "number",
+            min: 1,
+            obligatorio: true
+        },
 
-    if (descripcion === null) return;
+        {
+            nombre: "precio",
+            etiqueta: "Precio",
+            tipo: "number",
+            min: 0,
+            step: "0.01",
+            obligatorio: true
+        },
 
-    const duracionTexto = prompt(
-        "Duración en horas (vacío si no corresponde):",
-        servicio.duracion ?? ""
-    );
-
-    if (duracionTexto === null) return;
-
-    const precioTexto = prompt("Precio:", servicio.precio);
-
-    if (precioTexto === null) return;
-
-    const estado = prompt(
-        "Estado: ACTIVO o INACTIVO",
-        servicio.estado
-    );
-
-    if (estado === null) return;
-
-    const duracion = duracionTexto.trim() === ""
-        ? null
-        : Number(duracionTexto);
-
-    const precio = Number(precioTexto);
-
-    const datos = {
-        nombre_servicio,
-        descripcion: descripcion.trim(),
-        duracion,
-        precio,
-        estado: estado.trim().toUpperCase()
-    };
-
-    if (
-        !Number.isFinite(precio) ||
-        precio < 0 ||
-        (duracion !== null &&
-            (!Number.isInteger(duracion) || duracion <= 0)) ||
-        !["ACTIVO", "INACTIVO"].includes(datos.estado)
-    ) {
-        alert("Revisá el precio, la duración y el estado ingresados.");
-        return;
-    }
-
-    try {
-        const respuesta = await fetch(`${API_SERVICIOS}/${id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(datos)
-        });
-
-        const resultado = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo actualizar");
+        {
+            nombre: "estado",
+            etiqueta: "Estado",
+            tipo: "select",
+            opciones: ["ACTIVO", "INACTIVO"]
         }
 
-        alert("Servicio actualizado correctamente");
-        cargarServicios();
+    ], servicio, async (datos) => {
 
-    } catch (error) {
-        alert(error.message);
-    }
+        if (!datos.nombre_servicio) {
+            throw new Error("El nombre es obligatorio");
+        }
+
+        if (!Number.isFinite(datos.precio) || datos.precio < 0) {
+            throw new Error("Ingresá un precio válido");
+        }
+
+        if (
+            !Number.isInteger(datos.duracion_min_horas) ||
+            datos.duracion_min_horas <= 0
+        ) {
+            throw new Error("Las horas mínimas deben ser un entero positivo");
+        }
+
+        if (
+            !Number.isInteger(datos.duracion_max_horas) ||
+            datos.duracion_max_horas <= 0
+        ) {
+            throw new Error("Las horas máximas deben ser un entero positivo");
+        }
+
+        if (datos.duracion_min_horas > datos.duracion_max_horas) {
+            throw new Error("Las horas mínimas no pueden superar las máximas");
+        }
+
+        await enviarDatos(`${API_SERVICIOS}/${id}`, "PUT", datos);
+
+        await cargarServicios();
+
+        alert("Servicio actualizado correctamente");
+    });
 };
 
-// Eliminar servicio
-window.eliminarServicio = async (id) => {
+// Activar o desactivar servicio
+window.cambiarEstadoServicio = async (id) => {
+
+    const servicio = servicios.find(
+        (item) => Number(item.id_servicio) === Number(id)
+    );
+
+    if (!servicio) return;
+
+    const nuevoEstado = servicio.estado === "ACTIVO"
+        ? "INACTIVO"
+        : "ACTIVO";
+
     const confirmar = confirm(
-        "¿Estás seguro de eliminar este servicio?"
+        nuevoEstado === "INACTIVO"
+            ? "¿Estás seguro de desactivar este servicio?"
+            : "¿Deseás volver a activar este servicio?"
     );
 
     if (!confirmar) return;
 
     try {
-        const respuesta = await fetch(`${API_SERVICIOS}/${id}`, {
-            method: "DELETE"
+        await enviarDatos(`${API_SERVICIOS}/${id}`, "PUT", {
+            nombre_servicio: servicio.nombre_servicio,
+            descripcion: servicio.descripcion ?? null,
+            duracion_min_horas: servicio.duracion_min_horas ?? null,
+            duracion_max_horas: servicio.duracion_max_horas ?? null,
+            precio: Number(servicio.precio),
+            estado: nuevoEstado
         });
 
-        const resultado = await respuesta.json();
+        alert(
+            nuevoEstado === "ACTIVO"
+                ? "Servicio activado correctamente"
+                : "Servicio desactivado correctamente"
+        );
 
-        if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo eliminar");
-        }
-
-        alert("Servicio eliminado correctamente");
-        cargarServicios();
+        await cargarServicios();
 
     } catch (error) {
         alert(error.message);
@@ -283,30 +541,22 @@ window.eliminarServicio = async (id) => {
 };
 
 // =====================================
-// INICIO
+// CRUD DE GUÍAS
 // =====================================
-
-cargarServicios();
-
-
-// =====================================
-// CRUD DE GUIAS
-// =====================================
-
-const API_GUIAS = "/api/guias";
 
 const tablaGuias = document.getElementById("tablaGuias");
 const btnNuevoGuia = document.getElementById("btnNuevoGuia");
 
 let guias = [];
 
-// Obtener guias
+// Obtener guías
 async function cargarGuias() {
+
     try {
         const respuesta = await fetch(API_GUIAS);
 
         if (!respuesta.ok) {
-            throw new Error("No se pudieron obtener los guias");
+            throw new Error("No se pudieron obtener los guías");
         }
 
         guias = await respuesta.json();
@@ -320,29 +570,41 @@ async function cargarGuias() {
     }
 }
 
-// Mostrar guias en la tabla
+// Mostrar guías
 function mostrarGuias() {
+
     tablaGuias.innerHTML = "";
 
     guias.forEach((guia) => {
+
         const fila = document.createElement("tr");
 
         fila.innerHTML = `
             <td>${guia.id_guia}</td>
-            <td>${guia.nombre}</td>
-            <td>${guia.apellido}</td>
-            <td>${guia.dni}</td>
-            <td>${guia.telefono || "-"}</td>
+            <td>${escaparHTML(guia.nombre)}</td>
+            <td>${escaparHTML(guia.apellido)}</td>
+            <td>${escaparHTML(guia.dni)}</td>
+            <td>${escaparHTML(guia.telefono || "-")}</td>
+            <td>${escaparHTML(guia.estado || "-")}</td>
+
             <td>
-                <button class="btn-editar"
-                    onclick="editarGuia(${guia.id_guia})">
+                <button
+                    class="btn-editar"
+                    onclick="editarGuia(${guia.id_guia})"
+                >
                     Editar
                 </button>
 
-                <button class="btn-eliminar"
-                    onclick="eliminarGuia(${guia.id_guia})">
-                    Eliminar
-                </button>
+                ${
+                    guia.estado === "ACTIVO"
+                        ? `<button
+                            class="btn-eliminar"
+                            onclick="eliminarGuia(${guia.id_guia})"
+                        >
+                            Desactivar
+                        </button>`
+                        : `<span>Desactivado</span>`
+                }
             </td>
         `;
 
@@ -352,6 +614,7 @@ function mostrarGuias() {
 
 // Actualizar contador
 function actualizarTotalGuias() {
+
     const contador = document.getElementById("totalGuias");
 
     if (contador) {
@@ -359,116 +622,119 @@ function actualizarTotalGuias() {
     }
 }
 
-// Crear guia
-btnNuevoGuia.addEventListener("click", async () => {
+// Crear guía
+btnNuevoGuia.addEventListener("click", () => {
 
-    const nombre = prompt("Nombre del guia:");
-    if (nombre === null) return;
+    abrirModal("Nuevo guía", [
 
-    const apellido = prompt("Apellido:");
-    if (apellido === null) return;
+        {
+            nombre: "nombre",
+            etiqueta: "Nombre",
+            obligatorio: true
+        },
 
-    const dni = prompt("DNI:");
-    if (dni === null) return;
+        {
+            nombre: "apellido",
+            etiqueta: "Apellido",
+            obligatorio: true
+        },
 
-    const correo_electronico = prompt("Correo electronico:");
-    if (correo_electronico === null) return;
+        {
+            nombre: "dni",
+            etiqueta: "DNI",
+            obligatorio: true
+        },
 
-    const contrasena = prompt("Contraseña:");
-    if (contrasena === null) return;
+        {
+            nombre: "correo_electronico",
+            etiqueta: "Correo electrónico",
+            tipo: "email",
+            obligatorio: true
+        },
 
-    const telefono = prompt("Telefono (opcional):");
-    if (telefono === null) return;
+        {
+            nombre: "contrasena",
+            etiqueta: "Contraseña",
+            tipo: "password",
+            obligatorio: true
+        },
 
-    const experienciaTexto = prompt("Años de experiencia (opcional):");
-    if (experienciaTexto === null) return;
+        {
+            nombre: "telefono",
+            etiqueta: "Teléfono"
+        },
 
-    const especialidad = prompt("Especialidad (opcional):");
-    if (especialidad === null) return;
+        {
+            nombre: "experiencia",
+            etiqueta: "Años de experiencia",
+            tipo: "number",
+            min: 0
+        },
 
-    const matricula = prompt("Matricula (opcional):");
-    if (matricula === null) return;
+        {
+            nombre: "especialidad",
+            etiqueta: "Especialidad"
+        },
 
-    const tarifaTexto = prompt("Tarifa base (opcional):");
-    if (tarifaTexto === null) return;
+        {
+            nombre: "matricula",
+            etiqueta: "Matrícula"
+        },
 
-    const descripcion = prompt("Descripcion (opcional):");
-    if (descripcion === null) return;
+        {
+            nombre: "tarifa_base",
+            etiqueta: "Tarifa base",
+            tipo: "number",
+            min: 0,
+            step: "0.01"
+        },
 
-    const experiencia = experienciaTexto.trim() === ""
-        ? null
-        : Number(experienciaTexto);
-
-    const tarifa_base = tarifaTexto.trim() === ""
-        ? null
-        : Number(tarifaTexto);
-
-    if (
-        experiencia !== null &&
-        (!Number.isInteger(experiencia) || experiencia < 0)
-    ) {
-        alert("La experiencia debe ser un número entero no negativo");
-        return;
-    }
-
-    if (
-        tarifa_base !== null &&
-        (!Number.isFinite(tarifa_base) || tarifa_base < 0)
-    ) {
-        alert("La tarifa debe ser un número válido no negativo");
-        return;
-    }
-
-    const datos = {
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        dni: dni.trim(),
-        correo_electronico: correo_electronico.trim(),
-        contrasena: contrasena.trim(),
-        telefono: telefono.trim() || null,
-        experiencia,
-        especialidad: especialidad.trim() || null,
-        matricula: matricula.trim() || null,
-        tarifa_base,
-        descripcion: descripcion.trim() || null
-    };
-
-    if (
-        !datos.nombre ||
-        !datos.apellido ||
-        !datos.dni ||
-        !datos.correo_electronico ||
-        !datos.contrasena
-    ) {
-        alert("Nombre, apellido, DNI, correo y contraseña son obligatorios");
-        return;
-    }
-
-    try {
-        const respuesta = await fetch(API_GUIAS, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(datos)
-        });
-
-        const resultado = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo crear el guia");
+        {
+            nombre: "descripcion",
+            etiqueta: "Descripción",
+            anchoCompleto: true
         }
 
-        alert("Guia creado correctamente");
-        cargarGuias();
+    ], null, async (datos) => {
 
-    } catch (error) {
-        alert(error.message);
-    }
+        if (
+            !datos.nombre ||
+            !datos.apellido ||
+            !datos.dni ||
+            !datos.correo_electronico ||
+            !datos.contrasena
+        ) {
+            throw new Error(
+                "Nombre, apellido, DNI, correo y contraseña son obligatorios"
+            );
+        }
+
+        if (
+            datos.experiencia !== null &&
+            (!Number.isInteger(datos.experiencia) || datos.experiencia < 0)
+        ) {
+            throw new Error(
+                "La experiencia debe ser un número entero no negativo"
+            );
+        }
+
+        if (
+            datos.tarifa_base !== null &&
+            (!Number.isFinite(datos.tarifa_base) || datos.tarifa_base < 0)
+        ) {
+            throw new Error("La tarifa debe ser un número no negativo");
+        }
+
+        await enviarDatos(API_GUIAS, "POST", datos);
+
+        await cargarGuias();
+
+        alert("Guía creado correctamente");
+    });
 });
 
-// Editar guia
-window.editarGuia = async (id) => {
+// Editar guía
+window.editarGuia = (id) => {
 
     const guia = guias.find(
         (item) => item.id_guia === id
@@ -476,117 +742,104 @@ window.editarGuia = async (id) => {
 
     if (!guia) return;
 
-    const nombre = prompt("Nombre:", guia.nombre);
-    if (nombre === null) return;
+    abrirModal("Editar guía", [
 
-    const apellido = prompt("Apellido:", guia.apellido);
-    if (apellido === null) return;
+        {
+            nombre: "nombre",
+            etiqueta: "Nombre",
+            obligatorio: true
+        },
 
-    const dni = prompt("DNI:", guia.dni);
-    if (dni === null) return;
+        {
+            nombre: "apellido",
+            etiqueta: "Apellido",
+            obligatorio: true
+        },
 
-    const telefono = prompt("Telefono:", guia.telefono || "");
-    if (telefono === null) return;
+        {
+            nombre: "dni",
+            etiqueta: "DNI",
+            obligatorio: true
+        },
 
-    const experienciaTexto = prompt(
-        "Años de experiencia:",
-        guia.experiencia ?? ""
-    );
-    if (experienciaTexto === null) return;
+        {
+            nombre: "telefono",
+            etiqueta: "Teléfono"
+        },
 
-    const especialidad = prompt(
-        "Especialidad:",
-        guia.especialidad || ""
-    );
-    if (especialidad === null) return;
+        {
+            nombre: "experiencia",
+            etiqueta: "Años de experiencia",
+            tipo: "number",
+            min: 0
+        },
 
-    const matricula = prompt(
-        "Matricula:",
-        guia.matricula || ""
-    );
-    if (matricula === null) return;
+        {
+            nombre: "especialidad",
+            etiqueta: "Especialidad"
+        },
 
-    const tarifaTexto = prompt(
-        "Tarifa base:",
-        guia.tarifa_base ?? ""
-    );
-    if (tarifaTexto === null) return;
+        {
+            nombre: "matricula",
+            etiqueta: "Matrícula"
+        },
 
-    const descripcion = prompt(
-        "Descripcion:",
-        guia.descripcion || ""
-    );
-    if (descripcion === null) return;
+        {
+            nombre: "tarifa_base",
+            etiqueta: "Tarifa base",
+            tipo: "number",
+            min: 0,
+            step: "0.01"
+        },
 
-    const estado = prompt(
-        "Estado: ACTIVO o INACTIVO",
-        guia.estado
-    );
-    if (estado === null) return;
+        {
+            nombre: "descripcion",
+            etiqueta: "Descripción",
+            anchoCompleto: true
+        },
 
-    const experiencia = experienciaTexto.trim() === ""
-        ? null
-        : Number(experienciaTexto);
-
-    const tarifa_base = tarifaTexto.trim() === ""
-        ? null
-        : Number(tarifaTexto);
-
-    const datos = {
-        nombre: nombre.trim(),
-        apellido: apellido.trim(),
-        dni: dni.trim(),
-        telefono: telefono.trim() || null,
-        experiencia,
-        especialidad: especialidad.trim() || null,
-        matricula: matricula.trim() || null,
-        tarifa_base,
-        descripcion: descripcion.trim() || null,
-        estado: estado.trim().toUpperCase()
-    };
-
-    if (
-        !datos.nombre ||
-        !datos.apellido ||
-        !datos.dni ||
-        (experiencia !== null &&
-            (!Number.isInteger(experiencia) || experiencia < 0)) ||
-        (tarifa_base !== null &&
-            (!Number.isFinite(tarifa_base) || tarifa_base < 0)) ||
-        !["ACTIVO", "INACTIVO"].includes(datos.estado)
-    ) {
-        alert("Revisá los datos ingresados");
-        return;
-    }
-
-    try {
-        const respuesta = await fetch(`${API_GUIAS}/${id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(datos)
-        });
-
-        const resultado = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo actualizar el guia");
+        {
+            nombre: "estado",
+            etiqueta: "Estado",
+            tipo: "select",
+            opciones: ["ACTIVO", "INACTIVO"]
         }
 
-        alert("Guia actualizado correctamente");
-        cargarGuias();
+    ], guia, async (datos) => {
 
-    } catch (error) {
-        alert(error.message);
-    }
+        if (!datos.nombre || !datos.apellido || !datos.dni) {
+            throw new Error("Nombre, apellido y DNI son obligatorios");
+        }
+
+        if (
+            datos.experiencia !== null &&
+            (!Number.isInteger(datos.experiencia) || datos.experiencia < 0)
+        ) {
+            throw new Error(
+                "La experiencia debe ser un número entero no negativo"
+            );
+        }
+
+        if (
+            datos.tarifa_base !== null &&
+            (!Number.isFinite(datos.tarifa_base) || datos.tarifa_base < 0)
+        ) {
+            throw new Error("La tarifa debe ser un número no negativo");
+        }
+
+        await enviarDatos(`${API_GUIAS}/${id}`, "PUT", datos);
+
+        await cargarGuias();
+
+        alert("Guía actualizado correctamente");
+    });
 };
 
-// Eliminar guia
+// Desactivar guía (baja lógica)
 window.eliminarGuia = async (id) => {
 
     const confirmar = confirm(
-        "¿Estas seguro de eliminar este guia?"
+        "¿Estás seguro de desactivar este guía? Su usuario también quedará INACTIVO y sus datos se conservarán."
     );
 
     if (!confirmar) return;
@@ -599,16 +852,309 @@ window.eliminarGuia = async (id) => {
         const resultado = await respuesta.json();
 
         if (!respuesta.ok) {
-            throw new Error(resultado.mensaje || "No se pudo eliminar el guia");
+            throw new Error(
+                resultado.mensaje || "No se pudo desactivar el guía"
+            );
         }
 
-        alert("Guia eliminado correctamente");
-        cargarGuias();
+        alert("Guía desactivado correctamente");
+
+        await cargarGuias();
 
     } catch (error) {
         alert(error.message);
     }
 };
 
-// Cargar guias al iniciar
+// =====================================
+// CRUD DE CLIENTES
+// =====================================
+
+const tablaClientes = document.getElementById("tablaClientes");
+const btnNuevoCliente = document.getElementById("btnNuevoCliente");
+
+let clientes = [];
+
+// Obtener clientes
+async function cargarClientes() {
+
+    if (!tablaClientes) return;
+
+    try {
+        const respuesta = await fetch(API_CLIENTES);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron obtener los clientes");
+        }
+
+        clientes = await respuesta.json();
+
+        mostrarClientes();
+        actualizarTotalClientes();
+
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+// Mostrar clientes
+function mostrarClientes() {
+
+    if (!tablaClientes) return;
+
+    tablaClientes.innerHTML = "";
+
+    clientes.forEach((cliente) => {
+
+        const estado = cliente.usuario?.estado || "SIN ESTADO";
+        const correo = cliente.usuario?.correo_electronico || "-";
+
+        const fila = document.createElement("tr");
+
+        fila.innerHTML = `
+            <td>${cliente.id_cliente}</td>
+            <td>${escaparHTML(cliente.nombre)}</td>
+            <td>${escaparHTML(cliente.apellido)}</td>
+            <td>${escaparHTML(cliente.dni)}</td>
+            <td>${escaparHTML(cliente.telefono || "-")}</td>
+            <td>${escaparHTML(correo)}</td>
+            <td>${escaparHTML(estado)}</td>
+
+            <td>
+                <button
+                    class="btn-editar"
+                    onclick="editarCliente(${cliente.id_cliente})"
+                >
+                    Editar
+                </button>
+
+                ${
+                    estado === "ACTIVO"
+                        ? `<button
+                            class="btn-eliminar"
+                            onclick="cambiarEstadoCliente(${cliente.id_cliente})"
+                        >
+                            Desactivar
+                        </button>`
+                        : `<button
+                            class="btn-editar"
+                            onclick="cambiarEstadoCliente(${cliente.id_cliente})"
+                        >
+                            Activar
+                        </button>`
+                }
+            </td>
+        `;
+
+        tablaClientes.appendChild(fila);
+    });
+}
+
+// Actualizar contador
+function actualizarTotalClientes() {
+
+    const contador = document.getElementById("totalClientes");
+
+    if (contador) {
+        contador.textContent = clientes.length;
+    }
+}
+
+// Crear cliente
+if (btnNuevoCliente) {
+    btnNuevoCliente.addEventListener("click", () => {
+
+        abrirModal("Nuevo cliente", [
+
+            {
+                nombre: "nombre",
+                etiqueta: "Nombre",
+                obligatorio: true
+            },
+
+            {
+                nombre: "apellido",
+                etiqueta: "Apellido",
+                obligatorio: true
+            },
+
+            {
+                nombre: "dni",
+                etiqueta: "DNI",
+                obligatorio: true
+            },
+
+            {
+                nombre: "correo_electronico",
+                etiqueta: "Correo electrónico",
+                tipo: "email",
+                obligatorio: true
+            },
+
+            {
+                nombre: "contrasena",
+                etiqueta: "Contraseña",
+                tipo: "password",
+                obligatorio: true
+            },
+
+            {
+                nombre: "telefono",
+                etiqueta: "Teléfono"
+            },
+
+            {
+                nombre: "fecha_nacimiento",
+                etiqueta: "Fecha de nacimiento",
+                tipo: "date"
+            }
+
+        ], null, async (datos) => {
+
+            if (
+                !datos.nombre ||
+                !datos.apellido ||
+                !datos.dni ||
+                !datos.correo_electronico ||
+                !datos.contrasena
+            ) {
+                throw new Error(
+                    "Nombre, apellido, DNI, correo y contraseña son obligatorios"
+                );
+            }
+
+            await enviarDatos(API_CLIENTES, "POST", datos);
+
+            await cargarClientes();
+
+            alert("Cliente creado correctamente");
+        });
+    });
+}
+
+// Editar cliente
+window.editarCliente = (id) => {
+
+    const cliente = clientes.find(
+        (item) => Number(item.id_cliente) === Number(id)
+    );
+
+    if (!cliente) return;
+
+    // Adaptar la fecha al formato que espera el input date
+    const clienteFormulario = {
+        ...cliente,
+        fecha_nacimiento: cliente.fecha_nacimiento
+            ? cliente.fecha_nacimiento.substring(0, 10)
+            : ""
+    };
+
+    abrirModal("Editar cliente", [
+
+        {
+            nombre: "nombre",
+            etiqueta: "Nombre",
+            obligatorio: true
+        },
+
+        {
+            nombre: "apellido",
+            etiqueta: "Apellido",
+            obligatorio: true
+        },
+
+        {
+            nombre: "dni",
+            etiqueta: "DNI",
+            obligatorio: true
+        },
+
+        {
+            nombre: "telefono",
+            etiqueta: "Teléfono"
+        },
+
+        {
+            nombre: "fecha_nacimiento",
+            etiqueta: "Fecha de nacimiento",
+            tipo: "date"
+        }
+
+    ], clienteFormulario, async (datos) => {
+
+        if (!datos.nombre || !datos.apellido || !datos.dni) {
+            throw new Error("Nombre, apellido y DNI son obligatorios");
+        }
+
+        await enviarDatos(`${API_CLIENTES}/${id}`, "PUT", datos);
+
+        await cargarClientes();
+
+        alert("Cliente actualizado correctamente");
+    });
+};
+
+// Activar o desactivar cliente
+window.cambiarEstadoCliente = async (id) => {
+
+    const cliente = clientes.find(
+        (item) => Number(item.id_cliente) === Number(id)
+    );
+
+    if (!cliente) return;
+
+    const estadoActual = cliente.usuario?.estado;
+
+    const nuevoEstado = estadoActual === "ACTIVO"
+        ? "INACTIVO"
+        : "ACTIVO";
+
+    const confirmar = confirm(
+        nuevoEstado === "INACTIVO"
+            ? "¿Estás seguro de desactivar este cliente? Sus datos se conservarán."
+            : "¿Deseás volver a activar este cliente?"
+    );
+
+    if (!confirmar) return;
+
+    try {
+
+        if (nuevoEstado === "INACTIVO") {
+
+            await enviarDatos(
+                `${API_CLIENTES}/${id}`,
+                "DELETE",
+                {}
+            );
+
+        } else {
+
+            await enviarDatos(
+                `${API_CLIENTES}/${id}/activar`,
+                "PATCH",
+                {}
+            );
+
+        }
+
+        alert(
+            nuevoEstado === "ACTIVO"
+                ? "Cliente activado correctamente"
+                : "Cliente desactivado correctamente"
+        );
+
+        await cargarClientes();
+
+    } catch (error) {
+        alert(error.message);
+    }
+};
+
+// =====================================
+// INICIO
+// =====================================
+
+cargarServicios();
 cargarGuias();
+cargarClientes();

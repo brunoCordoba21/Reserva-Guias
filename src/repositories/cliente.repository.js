@@ -74,7 +74,7 @@ export const crear = async (datos) => {
                 nombre: datos.nombre,
                 apellido: datos.apellido,
                 dni: datos.dni,
-                telefono: datos.telefono,
+                telefono: datos.telefono || null,
                 fecha_nacimiento: datos.fecha_nacimiento
                     ? new Date(datos.fecha_nacimiento)
                     : null
@@ -88,7 +88,7 @@ export const crear = async (datos) => {
     });
 };
 
-// Actualizar cliente
+// Actualizar datos personales del cliente
 export const actualizar = async (id, datos) => {
     return await prisma.cliente.update({
         where: {
@@ -98,19 +98,85 @@ export const actualizar = async (id, datos) => {
             nombre: datos.nombre,
             apellido: datos.apellido,
             dni: datos.dni,
-            telefono: datos.telefono,
+            telefono: datos.telefono || null,
             fecha_nacimiento: datos.fecha_nacimiento
                 ? new Date(datos.fecha_nacimiento)
                 : null
+        },
+        include: {
+            usuario: true
         }
     });
 };
 
-// Eliminar cliente
+// Desactivar cliente sin eliminarlo físicamente
 export const eliminar = async (id) => {
-    return await prisma.cliente.delete({
-        where: {
-            id_cliente: Number(id)
+    return await prisma.$transaction(async (tx) => {
+
+        const cliente = await tx.cliente.findUnique({
+            where: {
+                id_cliente: Number(id)
+            }
+        });
+
+        if (!cliente) {
+            const error = new Error("Cliente no encontrado");
+            error.statusCode = 404;
+            throw error;
         }
+
+        await tx.usuario.update({
+            where: {
+                id_usuario: cliente.id_usuario
+            },
+            data: {
+                estado: "INACTIVO"
+            }
+        });
+
+        return await tx.cliente.findUnique({
+            where: {
+                id_cliente: Number(id)
+            },
+            include: {
+                usuario: true
+            }
+        });
+    });
+};
+
+// Activar cliente
+export const activar = async (id) => {
+    return await prisma.$transaction(async (tx) => {
+
+        const cliente = await tx.cliente.findUnique({
+            where: {
+                id_cliente: Number(id)
+            }
+        });
+
+        if (!cliente) {
+            const error = new Error("Cliente no encontrado");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        await tx.usuario.update({
+            where: {
+                id_usuario: cliente.id_usuario
+            },
+            data: {
+                estado: "ACTIVO"
+            }
+        });
+
+        return await tx.cliente.findUnique({
+            where: {
+                id_cliente: Number(id)
+            },
+            include: {
+                usuario: true
+            }
+        });
     });
 };

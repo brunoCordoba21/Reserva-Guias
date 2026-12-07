@@ -25,7 +25,8 @@ export const crear = async (datos) => {
         data: {
             nombre_servicio: datos.nombre_servicio,
             descripcion: datos.descripcion,
-            duracion: datos.duracion,
+            duracion_min_horas: datos.duracion_min_horas,
+            duracion_max_horas: datos.duracion_max_horas,
             precio: datos.precio,
             estado: datos.estado
         }
@@ -41,18 +42,22 @@ export const actualizar = async (id, datos) => {
         data: {
             nombre_servicio: datos.nombre_servicio,
             descripcion: datos.descripcion,
-            duracion: datos.duracion,
+            duracion_min_horas: datos.duracion_min_horas,
+            duracion_max_horas: datos.duracion_max_horas,
             precio: datos.precio,
             estado: datos.estado
         }
     });
 };
 
-// Eliminar un servicio
+// Eliminar lógicamente un servicio
 export const eliminar = async (id) => {
-    return await prisma.servicio.delete({
+    return await prisma.servicio.update({
         where: {
             id_servicio: Number(id)
+        },
+        data: {
+            estado: "INACTIVO"
         }
     });
 };

@@ -23,7 +23,7 @@ router.post("/", crear);
 // Actualizar guía
 router.put("/:id", actualizar);
 
-// Eliminar guía
+// Desactivar guía
 router.delete("/:id", eliminar);
 
 export default router;

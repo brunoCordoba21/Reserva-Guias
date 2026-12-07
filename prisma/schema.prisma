@@ -180,18 +180,20 @@ model ExcursionProgramada {
 
 // 12. SERVICIOS
 model Servicio {
-  id_servicio     Int     @id @default(autoincrement())
-  nombre_servicio String  @db.VarChar(100)
-  descripcion     String? @db.Text
-  duracion        Int?
-  precio          Decimal @db.Decimal(12, 2)
-  estado          String  @db.VarChar(30)
+  id_servicio        Int     @id @default(autoincrement())
+  nombre_servicio    String  @db.VarChar(100)
+  descripcion        String? @db.Text
+  duracion_min_horas Int?
+  duracion_max_horas Int?
+  precio             Decimal @db.Decimal(12, 2)
+  estado             String  @db.VarChar(30)
 
   excursiones ExcursionProgramada[]
   guias       GuiaServicio[]
 
   @@map("servicios")
 }
+  
 
 // 13. RESERVAS
 model Reserva {

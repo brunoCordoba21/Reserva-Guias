@@ -36,7 +36,10 @@ const validarDatos = (datos, esCreacion = true) => {
         throw error;
     }
 
-    if (datos.fecha_nacimiento && isNaN(Date.parse(datos.fecha_nacimiento))) {
+    if (
+        datos.fecha_nacimiento &&
+        isNaN(Date.parse(datos.fecha_nacimiento))
+    ) {
         const error = new Error("La fecha de nacimiento no es válida");
         error.statusCode = 400;
         throw error;
@@ -76,21 +79,29 @@ export const crear = async (datos) => {
 
 // Actualizar
 export const actualizar = async (id, datos) => {
-    validarDatos(datos, false);
-
     await obtenerPorId(id);
 
+    validarDatos(datos, false);
+
     return await clienteRepository.actualizar(id, {
-        ...datos,
         nombre: datos.nombre.trim(),
         apellido: datos.apellido.trim(),
-        dni: datos.dni.trim()
+        dni: datos.dni.trim(),
+        telefono: datos.telefono || null,
+        fecha_nacimiento: datos.fecha_nacimiento || null
     });
 };
 
-// Eliminar
+// Desactivar
 export const eliminar = async (id) => {
     await obtenerPorId(id);
 
     return await clienteRepository.eliminar(id);
+};
+
+// Activar
+export const activar = async (id) => {
+    await obtenerPorId(id);
+
+    return await clienteRepository.activar(id);
 };
