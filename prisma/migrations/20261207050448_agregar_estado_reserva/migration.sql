@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `reservas` ADD COLUMN `estado` VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE';

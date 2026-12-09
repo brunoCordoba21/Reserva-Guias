@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel Cliente | Pesca Termas</title>
+
+    <link rel="stylesheet" href="../css/cliente.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a href="../index.html" class="logo">
+            PESCA <span>TERMAS</span>
+        </a>
+
+        <a href="../index.html" class="btn-volver">
+            Volver al inicio
+        </a>
+    </header>
+
+    <main class="contenedor">
+
+        <section class="encabezado">
+            <p class="subtitulo">TU PRÓXIMA EXPERIENCIA</p>
+
+            <h1>Reservá tu excursión de pesca</h1>
+
+            <p>
+                Elegí una modalidad de pesca y descubrí los guías
+                disponibles para acompañarte.
+            </p>
+        </section>
+
+        <!-- SERVICIOS -->
+        <section class="seccion">
+
+            <div class="titulo-seccion">
+                <h2>1. Elegí tu servicio</h2>
+                <p>Seleccioná la modalidad que querés realizar.</p>
+            </div>
+
+            <div id="contenedorServicios" class="grid-servicios">
+                <p class="mensaje-carga">Cargando servicios...</p>
+            </div>
+
+        </section>
+
+        <!-- GUIAS -->
+        <section id="seccionGuias" class="seccion seccion-guias">
+
+            <div class="titulo-seccion">
+                <h2>2. Elegí tu guía</h2>
+                <p id="textoGuias">
+                    Primero seleccioná un servicio.
+                </p>
+            </div>
+
+            <div id="contenedorGuias" class="grid-guias">
+
+                <div class="mensaje-vacio">
+                    <p>Seleccioná un servicio para consultar los guías disponibles.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Pesca Termas - Sistema de Reservas</p>
+    </footer>
+
+    <script src="../js/cliente.js"></script>
+
+</body>
+</html>
