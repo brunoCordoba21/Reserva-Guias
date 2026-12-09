@@ -304,7 +304,6 @@ function mostrarServicios() {
                 }
             </td>
 
-            <td>$${Number(servicio.precio).toLocaleString("es-AR")}</td>
             <td>${escaparHTML(servicio.estado)}</td>
 
             <td>
@@ -376,14 +375,7 @@ btnNuevoServicio.addEventListener("click", () => {
             min: 1,
             obligatorio: true
         },
-        {
-            nombre: "precio",
-            etiqueta: "Precio",
-            tipo: "number",
-            min: 0,
-            step: "0.01",
-            obligatorio: true
-        },
+   
         {
             nombre: "estado",
             etiqueta: "Estado",
@@ -398,9 +390,6 @@ btnNuevoServicio.addEventListener("click", () => {
             throw new Error("El nombre es obligatorio");
         }
 
-        if (!Number.isFinite(datos.precio) || datos.precio < 0) {
-            throw new Error("Ingresá un precio válido");
-        }
 
         if (
             !Number.isInteger(datos.duracion_min_horas) ||
@@ -463,14 +452,7 @@ window.editarServicio = (id) => {
             min: 1,
             obligatorio: true
         },
-        {
-            nombre: "precio",
-            etiqueta: "Precio",
-            tipo: "number",
-            min: 0,
-            step: "0.01",
-            obligatorio: true
-        },
+      
         {
             nombre: "estado",
             etiqueta: "Estado",
@@ -484,9 +466,8 @@ window.editarServicio = (id) => {
             throw new Error("El nombre es obligatorio");
         }
 
-        if (!Number.isFinite(datos.precio) || datos.precio < 0) {
-            throw new Error("Ingresá un precio válido");
-        }
+        
+        
 
         if (
             !Number.isInteger(datos.duracion_min_horas) ||
@@ -542,7 +523,6 @@ window.cambiarEstadoServicio = async (id) => {
             descripcion: servicio.descripcion ?? null,
             duracion_min_horas: servicio.duracion_min_horas ?? null,
             duracion_max_horas: servicio.duracion_max_horas ?? null,
-            precio: Number(servicio.precio),
             estado: nuevoEstado
         });
 

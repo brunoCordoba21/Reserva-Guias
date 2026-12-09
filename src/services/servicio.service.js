@@ -33,17 +33,7 @@ const validarDatos = (datos, permitirDuracionVacia = false) => {
         throw error;
     }
 
-    if (
-        datos.precio === undefined ||
-        datos.precio === null ||
-        datos.precio === "" ||
-        !Number.isFinite(Number(datos.precio)) ||
-        Number(datos.precio) < 0
-    ) {
-        const error = new Error("El precio debe ser un número válido y no negativo");
-        error.statusCode = 400;
-        throw error;
-    }
+   
 
     const min = datos.duracion_min_horas;
     const max = datos.duracion_max_horas;
@@ -89,7 +79,6 @@ export const crear = async (datos) => {
         descripcion: datos.descripcion || null,
         duracion_min_horas: Number(datos.duracion_min_horas),
         duracion_max_horas: Number(datos.duracion_max_horas),
-        precio: Number(datos.precio),
         estado: datos.estado
     });
 };
@@ -118,7 +107,6 @@ export const actualizar = async (id, datos) => {
                 ? null
                 : Number(datos.duracion_max_horas),
 
-        precio: Number(datos.precio),
         estado: datos.estado
     });
 };

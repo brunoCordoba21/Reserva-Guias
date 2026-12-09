@@ -27,7 +27,6 @@ export const crear = async (datos) => {
             descripcion: datos.descripcion,
             duracion_min_horas: datos.duracion_min_horas,
             duracion_max_horas: datos.duracion_max_horas,
-            precio: datos.precio,
             estado: datos.estado
         }
     });
@@ -44,7 +43,6 @@ export const actualizar = async (id, datos) => {
             descripcion: datos.descripcion,
             duracion_min_horas: datos.duracion_min_horas,
             duracion_max_horas: datos.duracion_max_horas,
-            precio: datos.precio,
             estado: datos.estado
         }
     });

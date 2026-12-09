@@ -37,6 +37,7 @@ const cargarServicios = async () => {
                     Actualmente no hay servicios disponibles.
                 </p>
             `;
+
             return;
         }
 
@@ -44,16 +45,11 @@ const cargarServicios = async () => {
 
         serviciosActivos.forEach(servicio => {
 
-            const duracion = servicio.duracion_min_horas !== null &&
+            const duracion =
+                servicio.duracion_min_horas !== null &&
                 servicio.duracion_max_horas !== null
-                ? `${servicio.duracion_min_horas} a ${servicio.duracion_max_horas} horas`
-                : "Duración a confirmar";
-
-            const precio = Number(servicio.precio).toLocaleString("es-AR", {
-                style: "currency",
-                currency: "ARS",
-                maximumFractionDigits: 0
-            });
+                    ? `${servicio.duracion_min_horas} a ${servicio.duracion_max_horas} horas`
+                    : "Duración a confirmar";
 
             const tarjeta = document.createElement("article");
 
@@ -68,10 +64,6 @@ const cargarServicios = async () => {
 
                 <p class="duracion">
                     Duración: ${duracion}
-                </p>
-
-                <p class="precio">
-                    ${precio}
                 </p>
 
                 <button
@@ -132,11 +124,13 @@ const seleccionarServicio = async (idServicio) => {
         `.btn-seleccionar[data-id="${idServicio}"]`
     );
 
-    if (botonSeleccionado) {
-        botonSeleccionado
-            .closest(".tarjeta-servicio")
-            .classList.add("seleccionado");
+    if (!botonSeleccionado) {
+        return;
     }
+
+    botonSeleccionado
+        .closest(".tarjeta-servicio")
+        .classList.add("seleccionado");
 
     // Buscar el nombre del servicio seleccionado
     const nombreServicio = botonSeleccionado
@@ -192,13 +186,14 @@ const cargarGuias = async (idServicio) => {
 
         resultado.forEach(guia => {
 
-            const tarifa = guia.tarifa_base !== null
-                ? Number(guia.tarifa_base).toLocaleString("es-AR", {
-                    style: "currency",
-                    currency: "ARS",
-                    maximumFractionDigits: 0
-                })
-                : "Consultar tarifa";
+            const tarifa = guia.tarifa_base !== null &&
+                guia.tarifa_base !== undefined
+                    ? Number(guia.tarifa_base).toLocaleString("es-AR", {
+                        style: "currency",
+                        currency: "ARS",
+                        maximumFractionDigits: 0
+                    })
+                    : "Consultar tarifa";
 
             const tarjeta = document.createElement("article");
 
@@ -216,7 +211,7 @@ const cargarGuias = async (idServicio) => {
 
                 <p class="dato-guia">
                     <strong>Experiencia:</strong>
-                    ${guia.experiencia !== null
+                    ${guia.experiencia !== null && guia.experiencia !== undefined
                         ? `${guia.experiencia} años`
                         : "No especificada"}
                 </p>
