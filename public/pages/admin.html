@@ -1,20 +1,17 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Panel Administrador | Pesca Termas</title>
 
-    <link rel="stylesheet" href="../css/admin.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/admin.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 </head>
 
 <body>
-
     <aside class="sidebar">
-
         <div class="logo">
             <i class="fa-solid fa-fish"></i>
             Pesca Termas
@@ -42,7 +39,10 @@
                 <i class="fa-solid fa-calendar-days"></i>
                 Disponibilidades
             </button>
-
+            <button class="menu-item" data-seccion="excursiones">
+                <i class="fa-solid fa-calendar-check"></i>
+                Excursiones programadas
+            </button>
             <button class="menu-item" data-seccion="clientes">
                 <i class="fa-solid fa-users"></i>
                 Clientes
@@ -60,11 +60,9 @@
                 Volver al sitio
             </a>
         </div>
-
     </aside>
 
     <main class="contenido">
-
         <header class="topbar">
             <div>
                 <h1>Panel de administración</h1>
@@ -82,18 +80,16 @@
 
         <!-- INICIO -->
         <section id="inicio" class="seccion activa">
-
             <div class="bienvenida">
                 <span>BIENVENIDO AL SISTEMA</span>
                 <h2>Administrá Pesca Termas</h2>
                 <p>
-                    Desde acá podés gestionar guías, servicios,
-                    disponibilidades, clientes y administradores.
+                    Desde acá podés gestionar guías, servicios, disponibilidades,
+                    clientes y administradores.
                 </p>
             </div>
 
             <div class="estadisticas">
-
                 <div class="estadistica">
                     <div class="estadistica-icono amarillo">
                         <i class="fa-solid fa-person-fishing"></i>
@@ -133,22 +129,19 @@
                         <h3 id="totalAdministradores">0</h3>
                     </div>
                 </div>
-
             </div>
 
             <div class="panel-informacion">
                 <h3><i class="fa-solid fa-circle-info"></i> Información</h3>
                 <p>
-                    Seleccioná una opción del menú lateral para
-                    comenzar a administrar los registros.
+                    Seleccioná una opción del menú lateral para comenzar a administrar
+                    los registros.
                 </p>
             </div>
-
         </section>
 
         <!-- GUIAS -->
         <section id="guias" class="seccion">
-
             <div class="encabezado-seccion">
                 <div>
                     <span>GESTIÓN</span>
@@ -180,12 +173,10 @@
                     <tbody id="tablaGuias"></tbody>
                 </table>
             </div>
-
         </section>
 
         <!-- SERVICIOS -->
         <section id="servicios" class="seccion">
-
             <div class="encabezado-seccion">
                 <div>
                     <span>GESTIÓN</span>
@@ -216,12 +207,10 @@
                     <tbody id="tablaServicios"></tbody>
                 </table>
             </div>
-
         </section>
 
         <!-- DISPONIBILIDADES -->
         <section id="disponibilidades" class="seccion">
-
             <div class="encabezado-seccion">
                 <div>
                     <span>GESTIÓN</span>
@@ -252,12 +241,48 @@
                     <tbody id="tablaDisponibilidades"></tbody>
                 </table>
             </div>
+        </section>
+
+
+        <!-- EXCURSIONES PROGRAMADAS -->
+        <section id="excursiones" class="seccion">
+
+            <div class="encabezado-seccion">
+                <div>
+                    <span>GESTIÓN</span>
+                    <h2>Excursiones programadas</h2>
+                    <p>Programá las excursiones según los servicios y disponibilidades de los guías.</p>
+                </div>
+
+                <button class="btn-agregar" id="btnNuevaExcursion">
+                    <i class="fa-solid fa-plus"></i>
+                    Programar excursión
+                </button>
+            </div>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Servicio</th>
+                            <th>Guía</th>
+                            <th>Fecha</th>
+                            <th>Hora inicio</th>
+                            <th>Hora fin</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaExcursiones"></tbody>
+                </table>
+            </div>
 
         </section>
 
         <!-- CLIENTES -->
         <section id="clientes" class="seccion">
-
             <div class="encabezado-seccion">
                 <div>
                     <span>GESTIÓN</span>
@@ -287,12 +312,10 @@
                     <tbody id="tablaClientes"></tbody>
                 </table>
             </div>
-
         </section>
 
         <!-- ADMINISTRADORES -->
         <section id="administradores" class="seccion">
-
             <div class="encabezado-seccion">
                 <div>
                     <span>GESTIÓN</span>
@@ -322,12 +345,11 @@
                     <tbody id="tablaAdministradores"></tbody>
                 </table>
             </div>
-
         </section>
-
     </main>
 
     <script src="../js/admin.js"></script>
-
+    <script src="../js/admin2.js"></script>
 </body>
+
 </html>

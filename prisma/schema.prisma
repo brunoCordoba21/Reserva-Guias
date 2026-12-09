@@ -163,22 +163,21 @@ model Disponibilidad {
 // 11. EXCURSION_PROGRAMADA
 model ExcursionProgramada {
   id_excursion_programada Int      @id @default(autoincrement())
-  id_servicio              Int
   id_disponibilidad        Int
   fecha                    DateTime @db.Date
   hora_inicio              DateTime @db.Time(0)
   hora_fin                 DateTime @db.Time(0)
   estado                   String   @db.VarChar(30)
 
-  servicio       Servicio       @relation(fields: [id_servicio], references: [id_servicio], onDelete: Restrict)
   disponibilidad Disponibilidad @relation(fields: [id_disponibilidad], references: [id_disponibilidad], onDelete: Restrict)
 
-  reservas Reserva[]
+  servicios ExcursionServicio[]
+  reservas  Reserva[]
 
   @@map("excursion_programada")
 }
 
-// 12. SERVICIOS
+// 12. SERVICIO
 model Servicio {
   id_servicio        Int     @id @default(autoincrement())
   nombre_servicio    String  @db.VarChar(100)
@@ -188,24 +187,24 @@ model Servicio {
   precio             Decimal @db.Decimal(12, 2)
   estado             String  @db.VarChar(30)
 
-  excursiones ExcursionProgramada[]
+  excursiones ExcursionServicio[]
   guias       GuiaServicio[]
 
   @@map("servicios")
 }
-  
 
-// 13. RESERVAS
+// 13. RESERVA
 model Reserva {
   id_reserva              Int @id @default(autoincrement())
   id_cliente              Int
   id_usuario              Int
   id_excursion_programada Int
   cantidad_personas       Int
-  estado String @default("PENDIENTE") @db.VarChar(20)
-  cliente              Cliente              @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
-  usuario              Usuario              @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
-  excursion_programada ExcursionProgramada  @relation(fields: [id_excursion_programada], references: [id_excursion_programada], onDelete: Restrict)
+  estado                  String @default("PENDIENTE") @db.VarChar(20)
+
+  cliente              Cliente             @relation(fields: [id_cliente], references: [id_cliente], onDelete: Restrict)
+  usuario              Usuario             @relation(fields: [id_usuario], references: [id_usuario], onDelete: Restrict)
+  excursion_programada ExcursionProgramada @relation(fields: [id_excursion_programada], references: [id_excursion_programada], onDelete: Restrict)
 
   historial HistorialReservas[]
   pagos     Pago[]
@@ -281,4 +280,16 @@ model GuiaServicio {
 
   @@id([id_guia, id_servicio])
   @@map("guia_servicio")
+}
+
+// 19. EXCURSION_SERVICIO
+model ExcursionServicio {
+  id_excursion_programada Int
+  id_servicio              Int
+
+  excursion ExcursionProgramada @relation(fields: [id_excursion_programada], references: [id_excursion_programada], onDelete: Cascade)
+  servicio  Servicio            @relation(fields: [id_servicio], references: [id_servicio], onDelete: Restrict)
+
+  @@id([id_excursion_programada, id_servicio])
+  @@map("excursion_servicio")
 }

@@ -8,7 +8,7 @@ import clienteRoutes from "./routes/cliente.routes.js";
 import administradorRoutes from "./routes/administrador.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import disponibilidadRoutes from "./routes/disponibilidad.routes.js";
-
+import excursionProgramadaRoutes from "./routes/excursionProgramada.routes.js";
 const app = express();
 const PORT = 3000;
 
@@ -42,7 +42,8 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/disponibilidades", disponibilidadRoutes);
 
-
+// Rutas de Excursiones Programadas
+app.use("/api/excursiones-programadas", excursionProgramadaRoutes);
 // Iniciar servidor
 app.listen(PORT, () => {
     console.log(`Servidor funcionando en http://localhost:${PORT}`);
