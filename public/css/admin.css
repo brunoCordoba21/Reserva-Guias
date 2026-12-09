@@ -433,3 +433,170 @@ tbody tr:hover {
         font-size: 23px;
     }
 }
+
+/* =====================================
+   MODAL DE FORMULARIOS
+===================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+    overflow-y: auto;
+}
+
+.modal-contenido {
+    background: #fff;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: aparecerModal 0.2s ease;
+}
+
+@keyframes aparecerModal {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+}
+
+.modal-encabezado span {
+    color: #d99500;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.modal-encabezado h2 {
+    color: #222;
+    font-size: 24px;
+    margin-top: 5px;
+}
+
+.modal-cerrar {
+    background: none;
+    border: none;
+    font-size: 30px;
+    color: #777;
+    cursor: pointer;
+}
+
+.modal-cerrar:hover {
+    color: #d99500;
+}
+
+.modal-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.campo-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.campo-modal label {
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo-modal input,
+.campo-modal select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #333;
+}
+
+.campo-modal input:focus,
+.campo-modal select:focus {
+    border-color: #d99500;
+    box-shadow: 0 0 0 2px rgba(217, 149, 0, 0.12);
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn-cancelar,
+.btn-guardar {
+    border: none;
+    padding: 11px 22px;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-cancelar {
+    background: #eee;
+    color: #333;
+}
+
+.btn-guardar {
+    background: #d99500;
+    color: #fff;
+}
+
+.btn-guardar:hover {
+    background: #bd8000;
+}
+
+.btn-guardar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.error-modal {
+    color: #c62828;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .modal-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-completo {
+        grid-column: auto;
+    }
+
+    .modal-contenido {
+        padding: 20px;
+    }
+}
