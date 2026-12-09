@@ -1,6 +1,7 @@
 import { prisma } from "../db.js";
 
 // Datos que se devolverán de cada excursión
+
 const incluirDatos = {
     disponibilidad: {
         include: {
@@ -18,15 +19,23 @@ const incluirDatos = {
         include: {
             servicio: true
         }
+    },
+    reservas: {
+        select: {
+            id_reserva: true,
+            estado: true
+        }
     }
 };
 
+
 // Obtener todas las excursiones
-export const obtenerTodos = async () => {
+
+    export const obtenerTodos = async () => {
     return await prisma.excursionProgramada.findMany({
         include: incluirDatos,
         orderBy: {
-            fecha: "asc"
+            id_excursion_programada: "asc"
         }
     });
 };

@@ -276,3 +276,346 @@ footer {
         font-size: 22px;
     }
 }
+
+/* =====================================
+   CALENDARIO
+===================================== */
+
+.oculto {
+    display: none !important;
+}
+
+.seccion-calendario,
+.seccion-reserva {
+    margin-top: 45px;
+}
+
+.calendario-contenedor {
+    max-width: 650px;
+    margin: 25px auto;
+    padding: 25px;
+    background-color: #191919;
+    border: 1px solid #333333;
+    border-radius: 12px;
+}
+
+.calendario-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.calendario-encabezado h3 {
+    font-size: 21px;
+    color: #f5b400;
+    text-transform: capitalize;
+}
+
+.btn-mes {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 8px;
+    background-color: #f5b400;
+    color: #101010;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.btn-mes:hover {
+    background-color: #d99500;
+}
+
+.calendario-dias-semana,
+.calendario-dias {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 9px;
+}
+
+.calendario-dias-semana {
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 700;
+    color: #aaaaaa;
+}
+
+.dia-calendario {
+    min-height: 48px;
+    border: 1px solid #333333;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+button.dia-calendario {
+    cursor: pointer;
+}
+
+.dia-vacio {
+    background: transparent;
+    border: none;
+}
+
+.dia-disponible {
+    background-color: #183322;
+    color: #8ee5a0;
+    border-color: #326b43;
+}
+
+.dia-disponible:hover {
+    background-color: #245334;
+    transform: scale(1.04);
+}
+
+.dia-ocupado {
+    background-color: #512626;
+    color: #ff9999;
+    border-color: #913d3d;
+    cursor: not-allowed !important;
+}
+
+.dia-sin-excursion {
+    background-color: #252525;
+    color: #777777;
+    cursor: not-allowed !important;
+}
+
+.dia-pasado {
+    background-color: #202020;
+    color: #555555;
+    cursor: not-allowed !important;
+}
+
+.dia-seleccionado {
+    outline: 3px solid #f5b400;
+    outline-offset: 2px;
+}
+
+.leyenda-calendario {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.leyenda-calendario span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: #aaaaaa;
+}
+
+.leyenda-calendario i {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.color-disponible {
+    background-color: #183322;
+}
+
+.color-ocupado {
+    background-color: #512626;
+}
+
+.color-sin-excursion {
+    background-color: #252525;
+}
+
+/* =====================================
+   RESUMEN DE EXCURSION
+===================================== */
+
+.resumen-excursion {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 25px;
+    background-color: #191919;
+    border: 1px solid #333333;
+    border-left: 5px solid #f5b400;
+    border-radius: 10px;
+}
+
+.resumen-excursion h3 {
+    margin-bottom: 15px;
+    color: #f5b400;
+}
+
+.resumen-excursion p {
+    margin: 10px 0;
+    color: #bbbbbb;
+    line-height: 1.6;
+}
+
+/* =====================================
+   FORMULARIO DE RESERVA
+===================================== */
+
+.formulario-reserva {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 25px;
+    background-color: #191919;
+    border: 1px solid #333333;
+    border-radius: 12px;
+}
+
+.formulario-reserva label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.formulario-reserva select {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 20px;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #ffffff;
+    background-color: #101010;
+}
+
+.btn-reservar {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #f5b400;
+    color: #101010;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-reservar:hover {
+    background-color: #d99500;
+}
+
+.btn-reservar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.mensaje-formulario {
+    margin-top: 15px;
+    font-weight: 600;
+    color: #8ee5a0;
+    text-align: center;
+}
+
+/* =====================================
+   SELECCION DE GUIA
+===================================== */
+
+.btn-seleccionar-guia {
+    width: 100%;
+    margin-top: 15px;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    background-color: #f5b400;
+    color: #101010;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-seleccionar-guia:hover {
+    background-color: #d99500;
+}
+
+.tarjeta-guia.seleccionado {
+    border: 2px solid #f5b400;
+    background-color: #211e14;
+}
+
+/* =====================================
+   RESPONSIVE CALENDARIO
+===================================== */
+
+@media (max-width: 600px) {
+
+    .calendario-contenedor {
+        padding: 15px;
+    }
+
+    .calendario-dias-semana,
+    .calendario-dias {
+        gap: 5px;
+    }
+
+    .dia-calendario {
+        min-height: 40px;
+        font-size: 13px;
+    }
+
+    .leyenda-calendario {
+        gap: 10px;
+    }
+
+    .leyenda-calendario span {
+        font-size: 11px;
+    }
+}
+/* =====================================
+   USUARIO EN NAVBAR
+===================================== */
+
+.navbar-acciones {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.usuario-sesion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.icono-usuario {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5b400;
+    background-color: #252525;
+    border: 1px solid #444444;
+    border-radius: 50%;
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .navbar-acciones {
+        gap: 12px;
+    }
+
+    .usuario-sesion {
+        font-size: 12px;
+        gap: 6px;
+    }
+
+    .icono-usuario {
+        width: 32px;
+        height: 32px;
+    }
+
+}

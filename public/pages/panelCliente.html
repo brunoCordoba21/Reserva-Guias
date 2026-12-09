@@ -13,15 +13,41 @@
 
 <body>
 
-    <header class="navbar">
-        <a href="../index.html" class="logo">
-            PESCA <span>TERMAS</span>
-        </a>
+   <header class="navbar">
+
+    <a href="../index.html" class="logo">
+        PESCA <span>TERMAS</span>
+    </a>
+
+    <div class="navbar-acciones">
+
+        <div class="usuario-sesion">
+            <div class="icono-usuario">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="22" height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+
+                </svg>
+            </div>
+
+            <span id="nombreUsuario">Mi cuenta</span>
+        </div>
 
         <a href="../index.html" class="btn-volver">
             Volver al inicio
         </a>
-    </header>
+
+    </div>
+
+</header>
 
     <main class="contenedor">
 
@@ -31,8 +57,8 @@
             <h1>Reservá tu excursión de pesca</h1>
 
             <p>
-                Elegí una modalidad de pesca y descubrí los guías
-                disponibles para acompañarte.
+                Elegí una modalidad de pesca, seleccioná tu guía
+                y reservá una fecha disponible.
             </p>
         </section>
 
@@ -55,6 +81,7 @@
 
             <div class="titulo-seccion">
                 <h2>2. Elegí tu guía</h2>
+
                 <p id="textoGuias">
                     Primero seleccioná un servicio.
                 </p>
@@ -63,10 +90,109 @@
             <div id="contenedorGuias" class="grid-guias">
 
                 <div class="mensaje-vacio">
-                    <p>Seleccioná un servicio para consultar los guías disponibles.</p>
+                    <p>
+                        Seleccioná un servicio para consultar los guías.
+                    </p>
                 </div>
 
             </div>
+
+        </section>
+
+        <!-- CALENDARIO -->
+        <section id="seccionCalendario" class="seccion seccion-calendario oculto">
+
+            <div class="titulo-seccion">
+                <h2>3. Elegí una fecha</h2>
+
+                <p id="textoCalendario">
+                    Seleccioná un día disponible en el calendario.
+                </p>
+            </div>
+
+            <div class="calendario-contenedor">
+
+                <div class="calendario-encabezado">
+
+                    <button id="mesAnterior" class="btn-mes" type="button">
+                        &#10094;
+                    </button>
+
+                    <h3 id="mesActual"></h3>
+
+                    <button id="mesSiguiente" class="btn-mes" type="button">
+                        &#10095;
+                    </button>
+
+                </div>
+
+                <div class="calendario-dias-semana">
+                    <span>Lun</span>
+                    <span>Mar</span>
+                    <span>Mié</span>
+                    <span>Jue</span>
+                    <span>Vie</span>
+                    <span>Sáb</span>
+                    <span>Dom</span>
+                </div>
+
+                <div id="calendarioDias" class="calendario-dias"></div>
+
+                <div class="leyenda-calendario">
+
+                    <span>
+                        <i class="color-disponible"></i>
+                        Disponible
+                    </span>
+
+                    <span>
+                        <i class="color-ocupado"></i>
+                        Ocupado
+                    </span>
+
+                    <span>
+                        <i class="color-sin-excursion"></i>
+                        Sin excursión
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RESERVA -->
+        <section id="seccionReserva" class="seccion seccion-reserva oculto">
+
+            <div class="titulo-seccion">
+                <h2>4. Completá tu reserva</h2>
+
+                <p>
+                    Revisá los datos y elegí la cantidad de personas.
+                </p>
+            </div>
+
+            <div id="datosExcursionSeleccionada" class="resumen-excursion"></div>
+
+            <form id="formularioReserva" class="formulario-reserva">
+
+                <label for="cantidadPersonas">
+                    Cantidad de personas
+                </label>
+
+                <select id="cantidadPersonas" required>
+                    <option value="1">1 persona</option>
+                    <option value="2">2 personas</option>
+                    <option value="3">3 personas</option>
+                </select>
+
+                <button type="submit" class="btn-reservar">
+                    Realizar reserva
+                </button>
+
+                <p id="mensajeReserva" class="mensaje-formulario"></p>
+
+            </form>
 
         </section>
 
